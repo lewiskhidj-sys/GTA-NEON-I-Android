@@ -159,3 +159,9 @@ The existing Phase 2.6 touch-control architecture was preserved. The local inlin
 FIRE artwork is weapon-aware where the existing state is reliable: fists use a clenched-fist silhouette, baseball bat uses a bat silhouette, firearm/drive-by contexts use a firearm silhouette. This update preserves the existing Phase 2.6 control positions, dimensions, visibility rules, callbacks, flags, and vehicle/on-foot state switching.
 
 Verification: `node --check js/touch.js`, `git diff --check`, and Phase 2.7 source assertions passed. Rendered running-game screenshots and physical Android visual review were not available in this sandbox, so they are not claimed.
+
+## Phase 2.7 Android build result
+
+The Phase 2.7 iconography source commit `828a8267289a74bded0f6af21f651c0b688ed5f3` built successfully in GitHub Actions run `50632442152`: https://github.com/lewiskhidj-sys/GTA-NEON-I-Android/actions/runs/50632442152. The workflow passed offline web preparation, Capacitor generation, native landscape configuration, debug APK compilation, APK verification, and artifact upload.
+
+The downloaded Phase 2.7 APK is `/home/ubuntu/work/GTA-NEON-I-android-artifacts-phase27/app-debug.apk`, 11,791,568 bytes. `file` identified it as an Android package and `unzip -tq` completed with no errors.

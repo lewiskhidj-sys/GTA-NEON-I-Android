@@ -211,6 +211,6 @@ GAME.credits = (function () {
     text: function () { var b = $('credits-roll'); return b ? b.textContent : ''; },
     links: function () { var b = $('credits-roll'); return b ? Array.prototype.map.call(b.querySelectorAll('a'), function (a) { return a.getAttribute('href'); }) : []; },
     author: AUTHOR,
-    repo: REPO
+    repo: 'https://github.com/lewiskhidj-sys/GTA-NEON-I-Android'
   };
 })();

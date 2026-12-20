@@ -97,7 +97,7 @@ The project now contains an Android-ready Capacitor wrapper with application ID 
 
 The repository includes `resources/icon.png` and `resources/icon.svg`, Capacitor metadata, a reproducible `.github/workflows/android-apk.yml`, and scripts to prepare the offline bundle and verify that `android/app/build/outputs/apk/debug/app-debug.apk` exists and is non-trivial. GitHub Actions installs Node, Java, Capacitor Android, Android SDK components supplied by the runner, generates the Android project and icons, builds the debug APK, verifies it, and uploads both the APK and Android-ready project as workflow artifacts.
 
-Automated source checks passed for the Android bridge and preparation/verification scripts. An APK was not built in this sandbox because Android SDK/Gradle tools are unavailable locally and no GitHub repository/connector is currently attached to run the workflow. Actual APK installation, emulator validation, and airplane-mode device testing remain pending the GitHub build.
+Automated source checks passed for the Android bridge and preparation/verification scripts. The first hosted Android build completed successfully in GitHub Actions as run `50618052712` after the repository was connected. The generated debug APK was uploaded as `gta-neon-i-debug-apk` and downloaded locally for archive inspection. Actual physical Android installation, emulator launch, both landscape directions, and airplane-mode device testing were not available in this sandbox and remain device-side validation items.
 
 ## Native Android landscape orientation fix
 
@@ -105,4 +105,4 @@ The Capacitor-generated Android project is now patched during every GitHub Actio
 
 The APK verification script now fails unless the generated manifest contains `sensorLandscape`, in addition to checking that a non-trivial debug APK exists. The existing game code, CSS orientation guard, menus, gameplay, touch controls, saves, Settings, pause flow, and browser/native Back bridge were not otherwise redesigned.
 
-The workflow was updated to run the manifest patch before Capacitor sync and APK compilation. Device/emulator testing and the final APK artifact remain pending until the updated GitHub Actions run completes; the sandbox itself has no Android SDK or Gradle installation.
+The workflow was updated to run the manifest patch before Capacitor sync and APK compilation. Run `50618052712` passed all workflow steps: Capacitor project generation, native orientation patch, icon generation, Gradle debug APK build, APK existence verification, APK upload, and Android-ready project upload. The APK archive contained 565 files and was recognized as an Android package by the sandbox file inspector.

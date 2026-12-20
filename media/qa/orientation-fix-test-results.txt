@@ -8,4 +8,7 @@ Date: 2026-12-20
 [PASS] GitHub Actions now runs the patch before Capacitor sync and Gradle build.
 [PASS] APK verifier now rejects a build whose manifest is not sensorLandscape.
 
-[PENDING] Final APK build, artifact inspection, emulator launch, both landscape directions, Home, Settings, pause, gameplay, and airplane-mode testing will be performed by GitHub Actions/device validation after this commit is pushed.
+[PASS] GitHub Actions run 50618052712 completed successfully: Capacitor generation, native orientation patch, icon generation, Gradle debug APK build, APK verification, and artifact upload.
+[PASS] Downloaded artifact was recognized as an Android APK and contained 565 archive entries.
+
+[PENDING] Physical Android/emulator launch, both landscape directions, Home, Settings, pause, gameplay, and airplane-mode testing were not available in this sandbox.

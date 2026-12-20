@@ -2128,6 +2128,13 @@ GAME.city = (function () {
     var frondGeo = frondB.build();
     // tilt fronds downward by shifting outer edge: cheap visual, skip exact droop
     var frondMesh = new THREE.InstancedMesh(frondGeo, instLam, palms.length);
+    // A small flattened crown fills the centre of the low-poly fronds. It is
+    // one shared instanced mesh, not a separate object per palm, and keeps the
+    // silhouette readable at the touch-profile camera distance.
+    var crownGeo = new THREE.SphereGeometry(1, 6, 3);
+    crownGeo.scale(1.65, 0.28, 1.65);
+    crownGeo.translate(0, 6.42, 0);
+    var crownMesh = new THREE.InstancedMesh(crownGeo, new THREE.MeshLambertMaterial({ color: 0x347f49 }), palms.length);
     for (var p = 0; p < palms.length; p++) {
       var pp = palms[p];
       dummy.position.set(pp.x, city.groundY(pp.x, pp.z), pp.z);
@@ -2136,11 +2143,33 @@ GAME.city = (function () {
       dummy.updateMatrix();
       trunkMesh.setMatrixAt(p, dummy.matrix);
       frondMesh.setMatrixAt(p, dummy.matrix);
+      crownMesh.setMatrixAt(p, dummy.matrix);
       // every trunk is solid: the beach ones were left out, and a car went
       // straight through them
       addSolid(pp.x, pp.z, 0.8, 0.8, 6, 'prop', true);
     }
-    scene.add(trunkMesh); scene.add(frondMesh);
+    scene.add(trunkMesh); scene.add(frondMesh); scene.add(crownMesh);
+    city.palmCrownMesh = crownMesh;
+
+    // Deliberate coastal understory: a small repeating set of low-poly shrubs
+    // along the promenade, kept separate from palm solids because these are
+    // decorative ground cover and must never become gameplay blockers.
+    var shrubSpots = [];
+    for (var sz = -410; sz <= 410; sz += 82) {
+      shrubSpots.push({ x: 375.2 + ((sz / 82) % 2) * 2.2, z: sz });
+    }
+    var shrubGeo = new THREE.ConeGeometry(0.72, 1.25, 5);
+    shrubGeo.translate(0, 0.62, 0);
+    var shrubMesh = new THREE.InstancedMesh(shrubGeo, new THREE.MeshLambertMaterial({ color: 0x39734b }), shrubSpots.length);
+    for (var ss = 0; ss < shrubSpots.length; ss++) {
+      var sp = shrubSpots[ss];
+      dummy.position.set(sp.x, city.groundY(sp.x, sp.z), sp.z);
+      dummy.rotation.set(0, (ss % 5) * 0.6, 0);
+      dummy.scale.setScalar(ss % 3 === 0 ? 1.15 : 0.9);
+      dummy.updateMatrix(); shrubMesh.setMatrixAt(ss, dummy.matrix);
+    }
+    scene.add(shrubMesh);
+    city.coastalShrubMesh = shrubMesh;
 
     // streetlights along roads; skip spots that land inside a crossing road
     function nearAnyRoad(v) {

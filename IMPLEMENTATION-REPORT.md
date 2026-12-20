@@ -1,0 +1,100 @@
+# GTA NEON I — Phase 2.3 Implementation Report
+
+## Scope
+
+Phase 2.3 is a focused mobile HUD and touch-control polish update. The existing Three.js engine, city, graphics, vehicles, missions, economy, save system, Home menu, Settings, About manual, Phase 2.1 SVG HUD icons, Phase 2.2 pause/navigation behavior, and tap-versus-drag protection were preserved. The latest controller refinement is documented as Phase 2.3.1.
+
+The attached Phase 2.2 home-screen brief is implemented as a visual home-menu redesign within the existing project. The live navigation, Continue Game visibility, save restoration, Settings, About, mode selection, and browser Back behavior remain connected to their existing handlers.
+
+## Cinematic home-screen composition
+
+The supplied JAYMOH/Costa Rosa reference artwork is now copied into `media/home/home-hero-reference.jpg` and used as the home-screen cinematic layer. A dark navy-to-transparent left contrast treatment protects title and navigation readability while leaving the protagonist, pink sports car, palm trees, wet neon street, and skyline prominent on the right.
+
+The functional menu now follows the reference hierarchy: upper-left `COSTA ROSA / 1986 · FIRST INSTALLMENT`, large gradient `GTA NEON I`, `CHOOSE YOUR NIGHT`, and a single aligned vertical navigation rail containing `00 / RETURN`, `01 / FREE ROAM`, `02 / STORY & JOBS`, `03 / SYSTEM`, and `04 / INTEL`. Descriptions are visually suppressed in the compact cards while remaining available in the underlying markup and status messaging. Cards use dark translucent surfaces, fine borders, restrained neon accents, hover/pressed translation, and a stronger primary Continue card.
+
+Landscape uses the full cinematic composition with the menu rail on the left. Portrait uses an intentional top-weighted artwork crop, a readable stacked menu surface, safe-area padding, and vertical scrolling rather than shrinking the landscape composition into an unusable layout.
+
+## Mobile HUD readability
+
+The former anonymous health and armor fills are now two labeled meters in the upper HUD: HEALTH uses a high-contrast red/pink fill and ARMOR uses a high-contrast cyan/blue fill. Each meter has a dark track, visible border, small uppercase label, and live percentage value. The existing health and armor values remain the source of truth; the update only adds presentation and does not change damage, armor, pickups, or save behavior.
+
+## Mobile touch layout
+
+The existing dynamic controls were rearranged into deliberate thumb zones without changing their flags, callbacks, visibility rules, tap-only behavior, or handedness mirroring. On foot, FIRE and JUMP form the lower-right action row; AIM and ENTER sit above them; RUN and WPN occupy an upper utility tier. In vehicles, GAS and BRAKE form the lower-right driving row; EXIT and the vehicle utility control sit above; HORN and contextual FIRE/GUN/RKT controls occupy the outer mid/right tier; JOB and RADIO remain in the upper utility tier. All authored controls remain at least 58px and the virtual stick remains the large lower-left control.
+
+Controls now carry primary, secondary, or utility visual zones so the important action buttons are easier to distinguish at a glance. The existing left-handed layout mirrors these authored edge insets as before. The landscape-only rotate guard remains unchanged.
+
+## Compact controller architecture — Phase 2.3.1
+
+The mobile action tiles were reduced in size and pulled into a tighter right-side architecture so they occupy less of the playfield while maintaining comfortable touch targets. The lower tier now reads as a compact driving/action rail, with the primary control closest to the lower-right edge and its partner immediately inboard. The middle tier carries EXIT, HORN, AIM, and handbrake/roll controls; the upper utility tier carries WPN, JOB, and RADIO.
+
+Every dynamic controller now renders a small inline SVG glyph above its name, including a clock-style BRAKE icon, accelerator GAS icon, flame FIRE icon, jump arrow, crosshair AIM icon, running figure, exit arrow, horn, radio, weapon, job, gun, and rocket symbols. Controls keep their accessible title/label behavior and their original input flags and callbacks. The virtual stick was also reduced modestly while keeping its distinct base and nub silhouette.
+
+## Pause menu redesign
+
+The pause menu now uses the GTA NEON I Home-button visual language at a smaller pause scale. Each primary option has an individual rectangular boundary, subtle dark gradient background, neon border, internal padding, readable type, comfortable spacing, and a visible hover/focus/pressed state. The landscape layout uses a two-column grid; narrow layouts use a compact two-column arrangement that can scroll within the existing pause surface when content requires it. The original option functions remain connected: RESUME, HOME, MAP, STATS, ASK LOLA, PHOTOS, SETTINGS, GAME, and EXIT GAME.
+
+EXIT GAME opens the existing professional confirmation dialog with the requested title, message, CANCEL action, and EXIT GAME action. Confirming saves with the existing save system and returns to the safe Home menu because a normal browser page cannot reliably close its own tab. No progress is deleted or discarded. CANCEL closes only the dialog and leaves the game paused.
+
+All visible GitHub anchors were removed from the game interface, including the pause and title screens. Development documentation and project files were left intact.
+
+The pause screen now opens with no option visually selected. The Stats card remains the neutral information card, but neither STATS nor RESUME receives the active/open or keyboard-focus styling until the player actually interacts with the menu.
+
+## Android/browser Back navigation
+
+A small History API state hierarchy was added in `js/main.js`. Gameplay establishes a `game` state; opening pause adds a `pause/main` state; pause sections add `pause/stats`, `pause/settings`, or `pause/game`; Map and Photos receive their own pause-compatible states. `popstate` unwinds these states intentionally.
+
+While playing, Android/browser Back is converted into pause instead of closing the page. While paused, Back resumes gameplay. Inside a pause section, Back returns to the main pause menu before resuming. Map and Photos are closed before the pause layer is resumed. Home is a safe state: Back does not reload the page or discard saved progress. The existing desktop Escape behavior remains in place, and browser history entries are replaced or added only at state transitions to avoid an interception loop.
+
+## Files changed
+
+- `index.html` — pause card/grid styling, responsive spacing, EXIT GAME option, and removal of the pause GitHub link.
+- `js/main.js` — centralized `history.pushState`/`replaceState` and `popstate` navigation for gameplay, pause, sections, Map, Photos, and Home.
+- `js/hud.js` — section history hooks and EXIT GAME confirmation/save fallback.
+- `js/photo.js` — Photos history state when the album opens.
+- `IMPLEMENTATION-REPORT.md` — this report.
+- `media/qa/pause-phase22-landscape.png` — redesigned pause menu at 844×390.
+- `media/qa/pause-phase22-neutral.png` — corrected neutral-opening pause menu with no preselected option and no GitHub link.
+- `media/qa/pause-phase22-portrait.png` — portrait behavior evidence at 390×844.
+- `media/qa/exit-confirmation-phase22.png` — exit confirmation dialog at 390×844.
+- `media/qa/phase22-back-test-results.txt` — browser Back test.
+- `index.html` — labeled HEALTH/ARMOR meter markup, semantic colors, live-value styling, and touch-button zone styling.
+- `js/touch.js` — Phase 2.3 thumb-zone coordinates and visual zone metadata; all existing control flags and callbacks preserved.
+- `js/hud.js` — live HEALTH/ARMOR percentage values added to the existing meter update path.
+- `js/touch.js` — compact Phase 2.3.1 dimensions, tighter positions, and inline SVG glyphs with labels for dynamic controls.
+- `index.html` — compact icon-over-label controller styling and reduced virtual-stick geometry.
+- `index.html` — cinematic home-screen background, contrast layers, responsive menu rail, and reference-aligned typography/card layout.
+- `media/home/home-hero-reference.jpg` — user-provided cinematic home artwork copied into the project.
+
+## Verification
+
+All JavaScript files passed `node --check`. The Phase 2.3 coordinate check at 844×390 confirmed the authored landscape rectangles remain separated within their contextual groups. Markup checks confirmed the pause interface contains no `pause-link` element, no GitHub URL inside the pause screen, and only one primary `pause-exit` ID.
+
+The home redesign was additionally checked for the required live IDs (`menu-continue`, `menu-open-world`, `menu-missions`, `menu-settings`, `menu-about`, and `menu-status`), the supplied artwork path, and a successful HTTP response for the asset from the local preview server. The safety backup was created before editing: `neon-mayhem-main-before-home-redesign-20261220-102030.tar.gz`.
+
+Chromium captured the redesigned pause menu in landscape and exercised the exit confirmation dialog in a mobile-sized viewport. The deterministic Back scenario opened gameplay, paused, invoked browser Back, and produced `data-back-state="resumed"`, confirming the pause-to-resume transition without reload.
+
+The exit dialog was visually verified with `EXIT GTA NEON I?`, `Are you sure you want to leave the game?`, `CANCEL`, and `EXIT GAME`. The landscape pause screenshot shows the complete non-overlapping option grid, including EXIT GAME. The existing Phase 2.1 touch guard remains in the shared control path, and the Phase 2.3 controls continue to use the same 10px movement cancellation and pointer/touch cancellation path.
+
+## Evidence
+
+- `media/qa/pause-phase22-landscape.png` — primary redesigned pause-menu screenshot.
+- `media/qa/pause-phase22-portrait.png` — portrait-sized behavior; the existing game displays its rotate-to-landscape guard, so the pause controls are not presented as an active portrait gameplay surface.
+- `media/qa/exit-confirmation-phase22.png` — exit confirmation screenshot.
+- `media/qa/phase22-back-test-results.txt` — Back test output.
+
+## Limitations
+
+Validation was performed with JavaScript syntax checks and deterministic 844×390 authored-coordinate checks in the sandbox. The current game intentionally requires landscape gameplay on narrow portrait devices and displays its existing rotate-to-landscape message; Phase 2.3 does not remove or redesign that unrelated orientation policy. Android phone testing was reported by the user for Phase 2.1, but no physical Android device test was performed in this Phase 2.3 run. Normal browser JavaScript cannot force-close its own tab, so EXIT GAME uses the supported safe fallback to save and return Home.
+
+The cinematic home artwork is user-provided reference art and is included as a local project asset. Fresh automated gameplay screenshots were not captured in this pass because the available sandbox did not have a browser automation client installed; the existing Chromium/preview and source-level checks were retained instead of claiming unperformed visual automation.
+
+## Phase 2.3 — standalone offline Android packaging
+
+The project now contains an Android-ready Capacitor wrapper with application ID `com.gta.neoni.game` and application name `GTA NEON I`. `scripts/prepare-web.cjs` copies the complete game, scripts, local Three.js library, media, and reference artwork into the Capacitor `www` bundle. No remote game files are introduced. The existing analytics module already treats Capacitor's localhost origin as local and does not request its optional remote counter in the APK.
+
+`js/android.js` adds a Capacitor-only Android Back bridge. During active gameplay, Back routes into the existing pause behavior rather than terminating the WebView. Settings, About, and Map close through their existing controls first; at the home screen, Android may perform its normal app-level exit. The existing browser History API and in-game pause/exit confirmation logic remain untouched for normal web play.
+
+The repository includes `resources/icon.png` and `resources/icon.svg`, Capacitor metadata, a reproducible `.github/workflows/android-apk.yml`, and scripts to prepare the offline bundle and verify that `android/app/build/outputs/apk/debug/app-debug.apk` exists and is non-trivial. GitHub Actions installs Node, Java, Capacitor Android, Android SDK components supplied by the runner, generates the Android project and icons, builds the debug APK, verifies it, and uploads both the APK and Android-ready project as workflow artifacts.
+
+Automated source checks passed for the Android bridge and preparation/verification scripts. An APK was not built in this sandbox because Android SDK/Gradle tools are unavailable locally and no GitHub repository/connector is currently attached to run the workflow. Actual APK installation, emulator validation, and airplane-mode device testing remain pending the GitHub build.

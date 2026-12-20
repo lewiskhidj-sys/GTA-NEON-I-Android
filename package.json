@@ -1,0 +1,21 @@
+{
+  "name": "gta-neon-i-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline Android wrapper for GTA NEON I",
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web.cjs",
+    "android:prepare": "npm run prepare:web && npx cap add android && npx cap sync android",
+    "android:build": "cd android && ./gradlew assembleDebug",
+    "android:verify": "node scripts/verify-apk.cjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/app": "^7.1.0",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "@capacitor/assets": "^3.0.5"
+  }
+}

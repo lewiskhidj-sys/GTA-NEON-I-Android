@@ -1,0 +1,11 @@
+{
+  "appId": "com.gta.neoni.game",
+  "appName": "GTA NEON I",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "backgroundColor": "#071126"
+  }
+}

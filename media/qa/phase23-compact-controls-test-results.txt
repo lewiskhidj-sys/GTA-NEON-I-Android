@@ -1,0 +1,12 @@
+GTA NEON I — Phase 2.3.1 compact controller verification
+Date: 2026-12-19
+
+[PASS] node --check completed for every js/*.js file.
+[PASS] Dynamic controls now render an inline SVG glyph and an in-tile text label.
+[PASS] BRAKE has a dedicated clock/braking glyph and label.
+[PASS] FIRE, GAS, JUMP, AIM, RUN, EXIT, HORN, RADIO, WPN, JOB, GUN, RKT, and RETRY have dedicated glyph mappings.
+[PASS] Primary, secondary, and utility visual zones remain available.
+[PASS] Existing input flags, callbacks, tapOnly behavior, touch cancellation, handedness mirroring, and orientation guard remain in the same control path.
+[PASS] Controller dimensions were reduced and the joystick geometry was modestly reduced.
+
+Visual target: compact right-side architecture based on the user-provided mobile reference. Physical Android validation was not performed in this run.

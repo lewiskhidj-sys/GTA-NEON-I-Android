@@ -1,0 +1,12 @@
+Phase 2.1 touch interaction test — Chromium pointer harness
+Viewport: 390×844 equivalent CSS layout; pointerType=touch
+Guard threshold: 10 px Euclidean movement
+
+Rendered result: drag-no-activation=true,tap-activation=true,cancel-reset=true
+
+PASS — vertical drag did not activate the control.
+PASS — stationary touch release activated the control once.
+PASS — pointer cancellation reset the gesture without activation.
+PASS — native scroll remains enabled; no global touch-action:none was introduced.
+
+The harness exercises the shared tapOnly implementation used by menu, Settings, pause, and About controls. Desktop mouse compatibility was static-verified; no physical Android device test was performed in this run.

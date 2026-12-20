@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08152f"/><stop offset="1" stop-color="#351044"/></linearGradient><linearGradient id="neon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9df3ff"/><stop offset=".52" stop-color="#ff73bd"/><stop offset="1" stop-color="#ffe07a"/></linearGradient></defs>
+  <rect width="1024" height="1024" rx="190" fill="url(#bg)"/>
+  <path d="M150 725 512 210l362 515-72 0-73-104H295l-73 104zM512 382 376 588h272z" fill="url(#neon)"/>
+  <path d="M184 806h656" stroke="#8dffd8" stroke-width="24" stroke-linecap="round"/>
+  <text x="512" y="900" fill="#fff" font-family="Arial,sans-serif" font-size="92" font-weight="900" text-anchor="middle" letter-spacing="10">NEON I</text>
+</svg>

@@ -88,6 +88,68 @@ function sharedVertexBasic() {
   return m;
 }
 
+// Small, offline-first asset registry. It describes visual assets without
+// taking ownership of gameplay objects: collision, navigation and save code
+// continue to use their existing authoritative structures. Entries may carry
+// quality variants and distance bands, while a procedural fallback keeps the
+// world renderable when an authored asset is not present.
+GAME.assets = (function () {
+  var entries = Object.create(null);
+  var qualityRank = { low: 0, medium: 1, high: 2 };
+  function register(id, spec) {
+    if (!id || !spec) throw new Error('asset registration requires an id and spec');
+    if (entries[id]) throw new Error('asset already registered: ' + id);
+    var copy = {};
+    for (var k in spec) copy[k] = spec[k];
+    copy.id = id;
+    copy.category = copy.category || 'uncategorized';
+    copy.quality = copy.quality || { low: 'procedural', medium: 'procedural', high: 'procedural' };
+    copy.lod = (copy.lod || []).slice().sort(function (a, b) { return (a.distance || 0) - (b.distance || 0); });
+    entries[id] = copy;
+    return copy;
+  }
+  function get(id) { return entries[id] || null; }
+  function qualityValue(name) { return qualityRank[name] === undefined ? qualityRank.medium : qualityRank[name]; }
+  function select(id, distance, quality) {
+    var e = get(id);
+    if (!e) return null;
+    var q = quality || 'high', selected = e.quality[q] || e.quality.medium || e.fallback;
+    var bands = e.lod;
+    for (var i = 0; i < bands.length; i++) {
+      if (distance >= (bands[i].distance || 0)) selected = bands[i].asset !== undefined ? bands[i].asset : selected;
+    }
+    if (e.qualityOrder && e.qualityOrder.length && (!selected || selected === e.fallback)) {
+      var rank = qualityValue(q);
+      for (var qi = e.qualityOrder.length - 1; qi >= 0; qi--) {
+        if (qualityValue(e.qualityOrder[qi].name) <= rank && e.qualityOrder[qi].asset !== undefined) {
+          selected = e.qualityOrder[qi].asset;
+          break;
+        }
+      }
+    }
+    return selected !== undefined && selected !== null ? selected : e.fallback;
+  }
+  function dispose(root) {
+    if (!root || !root.traverse) return;
+    root.traverse(function (o) {
+      if (o.geometry && o.geometry.dispose && !(o.geometry.userData && o.geometry.userData.shared)) o.geometry.dispose();
+      if (o.material) {
+        var list = Array.isArray(o.material) ? o.material : [o.material];
+        list.forEach(function (m) { if (m && m.dispose && !(m.userData && m.userData.shared)) m.dispose(); });
+      }
+    });
+  }
+  return {
+    register: register,
+    get: get,
+    select: select,
+    dispose: dispose,
+    has: function (id) { return !!entries[id]; },
+    count: function () { return Object.keys(entries).length; },
+    _entries: entries
+  };
+})();
+
 // free a mesh/group's GPU resources before dropping it from the scene, so the
 // spawn bubble doesn't leak geometries/materials for the whole session —
 // shared registry entries stay: they are the whole point of the registry

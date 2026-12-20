@@ -748,9 +748,30 @@ GAME.city = (function () {
     // spawner ask the water model, and it has to know the full world by then
     if (GAME.isla) GAME.isla.register(city);
     city.scene = scene;
+    if (!GAME.assets.has('city.environment.road')) GAME.assets.register('city.environment.road', {
+      category: 'environment', fallback: 'procedural-road',
+      quality: { low: 'procedural-road', medium: 'procedural-road', high: 'procedural-road' },
+      lod: [{ distance: 0, asset: 'batched-road-detail' }, { distance: 135, asset: 'batched-road-detail-far' }, { distance: 260, asset: 'procedural-road' }]
+    });
+    if (!GAME.assets.has('city.environment.sidewalk')) GAME.assets.register('city.environment.sidewalk', {
+      category: 'environment', fallback: 'procedural-sidewalk',
+      quality: { low: 'procedural-sidewalk', medium: 'procedural-sidewalk', high: 'procedural-sidewalk' },
+      lod: [{ distance: 0, asset: 'batched-sidewalk-detail' }, { distance: 110, asset: 'batched-sidewalk-detail-far' }, { distance: 230, asset: 'procedural-sidewalk' }]
+    });
+    if (!GAME.assets.has('city.environment.street-furniture')) GAME.assets.register('city.environment.street-furniture', {
+      category: 'environment', fallback: 'instanced-street-furniture',
+      quality: { low: 'instanced-street-furniture', medium: 'instanced-street-furniture', high: 'instanced-street-furniture' },
+      lod: [{ distance: 0, asset: 'instanced-street-furniture' }, { distance: 180, asset: 'procedural-furniture-fallback' }]
+    });
+    city.assetSelection = {
+      road: GAME.assets.select('city.environment.road', 0, GAME.quality),
+      sidewalk: GAME.assets.select('city.environment.sidewalk', 0, GAME.quality),
+      furniture: GAME.assets.select('city.environment.street-furniture', 0, GAME.quality)
+    };
     var batches = {
       ground: new GeoBatch(),
       marks: new GeoBatch(),
+      roadDetail: new GeoBatch(),
       downtown: new GeoBatch(),
       generic: new GeoBatch(),
       // The ordinary blocks draw from their own batches so they can have a
@@ -795,6 +816,15 @@ GAME.city = (function () {
       var zEnd = hitsAirport ? AP.fz0 - 1 : 480;
       asphalt.addGroundQuad(R[i], 0.03, (-480 + zEnd) / 2, ROAD_HALF * 2, zEnd + 480, 0, 0x100e16);
       asphalt.addGroundQuad(-72, 0.03, R[i], 856, ROAD_HALF * 2, 0, 0x100e16);
+      for (var ci = 0; ci < R.length - 1; ci++) {
+        var va = R[ci] + ROAD_HALF + 1, vb = R[ci + 1] - ROAD_HALF - 1;
+        if (vb > va) {
+          batches.roadDetail.addBox(R[i] - ROAD_HALF - 0.16, 0.13, (va + vb) / 2, 0.32, 0.16, vb - va, 0, 0x5a5660, 0);
+          batches.roadDetail.addBox(R[i] + ROAD_HALF + 0.16, 0.13, (va + vb) / 2, 0.32, 0.16, vb - va, 0, 0x5a5660, 0);
+          batches.roadDetail.addBox((va + vb) / 2, 0.13, R[i] - ROAD_HALF - 0.16, vb - va, 0.16, 0.32, 0, 0x5a5660, 0);
+          batches.roadDetail.addBox((va + vb) / 2, 0.13, R[i] + ROAD_HALF + 0.16, vb - va, 0.16, 0.32, 0, 0x5a5660, 0);
+        }
+      }
       // Dashed centre lines — stopping short of every crossing, the way the
       // paint does. They used to run on straight through each junction, and
       // the two roads' lines crossed in a plus in the middle of every box.
@@ -815,6 +845,13 @@ GAME.city = (function () {
       batches.ground.addBox(cx, 0.09, cz + 42, 88, 0.18, 4, 0, 0x2c2838, 0);
       batches.ground.addBox(cx - 42, 0.085, cz, 4, 0.17, 80, 0, 0x2c2838, 0);
       batches.ground.addBox(cx + 42, 0.085, cz, 4, 0.17, 80, 0, 0x2c2838, 0);
+      // Visual-only slab seams; collision remains in the existing spatial hash.
+      for (var seam = -30; seam <= 30; seam += 10) {
+        batches.roadDetail.addGroundQuad(cx + seam, 0.185, cz - 42, 0.08, 4, 0, 0x403b4a);
+        batches.roadDetail.addGroundQuad(cx + seam, 0.185, cz + 42, 0.08, 4, 0, 0x403b4a);
+        batches.roadDetail.addGroundQuad(cx - 42, 0.185, cz + seam, 4, 0.08, 0, 0x403b4a);
+        batches.roadDetail.addGroundQuad(cx + 42, 0.185, cz + seam, 4, 0.08, 0x403b4a);
+      }
     }
     // boulevard east sidewalk
     batches.ground.addBox(358, 0.09, 0, 4, 0.18, 960, 0, 0x2c2838, 0);
@@ -871,6 +908,7 @@ GAME.city = (function () {
     }
     addMesh(batches.ground, sharedVertexLambert());
     addMesh(asphalt, new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x232e42 }));
+    city.roadDetailMesh = addMesh(batches.roadDetail, sharedVertexLambert());
     // road paint always wins its tie against the asphalt beneath it — a
     // depth-only nudge toward the camera, so no altitude can blur the two
     addMesh(batches.marks, new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));

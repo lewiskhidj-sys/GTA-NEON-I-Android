@@ -644,6 +644,7 @@ GAME.prologue = (function () {
     script: function (id) { return id === 'meet' ? meetScene() : flight(); },
     // headless: the whole of it put away
     reset: tidy,
+    cancel: tidy,
     door: door,
     apron: apron
   };

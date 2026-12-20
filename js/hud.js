@@ -119,7 +119,6 @@ GAME.hud = (function () {
     function menuBtn(id, fn) { var b = $(id); if (b) tapOnly(b, fn); }
     menuBtn('menu-open-world', function () { GAME.selectMode('free'); });
     menuBtn('menu-missions', function () { GAME.selectMode('missions'); });
-    menuBtn('menu-continue', function () { if (GAME.continueGame) GAME.continueGame(); });
     menuBtn('menu-settings', function () { var q = $('settings-screen'); if (q) q.classList.add('on'); if (GAME.refreshSettingsPage) GAME.refreshSettingsPage(); });
     menuBtn('menu-about', function () { var q = $('about-screen'); if (q) q.classList.add('on'); if (GAME.manual && GAME.manual.render) GAME.manual.render(); });
     menuBtn('menu-settings-back', function () { menuPanel(''); });

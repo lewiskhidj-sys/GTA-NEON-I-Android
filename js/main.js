@@ -243,12 +243,18 @@
       if (title) title.style.display = 'flex';
       var st = document.getElementById('menu-status');
       if (st) st.textContent = 'Select a mode to enter the city.';
-      var cont = document.getElementById('menu-continue');
-      if (cont) { var hasSave = false; try { hasSave = !!localStorage.getItem('neonMayhemSave'); } catch (e) {} cont.style.display = hasSave ? '' : 'none'; }
+    };
+    GAME.leaveRuntimeMode = function () {
+      if (GAME.scenes && GAME.scenes.cancel) GAME.scenes.cancel();
+      if (GAME.prologue && GAME.prologue.cancel) GAME.prologue.cancel();
+      if (GAME.missions && GAME.missions.resetRuntimeForMode) GAME.missions.resetRuntimeForMode();
+      if (GAME.player && GAME.player.inCar && GAME.exitCar) GAME.exitCar();
+      GAME.sceneOpen = false;
+      if (GAME.hud && GAME.hud.missionEnd) GAME.hud.missionEnd();
+      if (GAME.save) GAME.save();
     };
     GAME.returnHome = function () {
-      try { GAME.save(); } catch (e) {}
-      if (GAME.player && GAME.player.inCar && GAME.exitCar) GAME.exitCar();
+      GAME.leaveRuntimeMode();
       GAME.paused = false; GAME.started = false; GAME.sceneOpen = false; GAME.mapOpen = false;
       if (GAME.player && GAME.player.mesh) GAME.player.mesh.visible = false;
       var pause = document.getElementById('pause-screen'); if (pause) pause.style.display = 'none';
@@ -257,15 +263,12 @@
       navReplace('home');
       if (GAME.syncOverlayMusic) GAME.syncOverlayMusic();
     };
-    GAME.continueGame = function () {
-      if (GAME.started) return;
-      GAME.mode = 'free'; GAME.freeRoam = true;
-      GAME.startGame();
-    };
     GAME.selectMode = function (mode) {
       if (GAME.started) return;
       GAME.mode = mode === 'missions' ? 'missions' : 'free';
       GAME.freeRoam = GAME.mode === 'free';
+      GAME.prefs = GAME.prefs || {}; GAME.prefs.lastMode = GAME.mode;
+      if (GAME.missions && GAME.missions.refreshMarkers) GAME.missions.refreshMarkers();
       var st = document.getElementById('menu-status');
       if (st) st.textContent = GAME.freeRoam ? 'FREE ROAM READY — no missions will auto-start.' : 'MISSIONS READY — discover and accept jobs when you choose.';
       GAME.startGame();
@@ -547,6 +550,21 @@
     // clock saying 15:00 over a midnight-frozen sky
     if (GAME.timeMode === 'auto') GAME.dayPhase = 0.63;
     GAME.hud.hideTitle();
+    GAME.prefs = GAME.prefs || {};
+    if (GAME.freeRoam && !GAME.prefs.openWorldIntro && GAME.scenes && GAME.scenes.play) {
+      var intro = { id: 'costa-rosa-intro', shots: [
+        { set: null, delay: 0.4, minT: 3.0, view: function (t) {
+          return { pos: { x: 410 - t * 5, y: 34 + t * 0.8, z: 250 - t * 8 }, look: { x: 300, y: 2, z: 80 }, fov: 54 };
+        }, lines: [['you', 'Costa Rosa.'] ] },
+        { set: null, minT: 3.0, view: function (t) {
+          return { pos: { x: 330 + Math.sin(t * 0.45) * 35, y: 12, z: 70 + Math.cos(t * 0.45) * 35 }, look: { x: 350, y: 2, z: 40 }, fov: 48 };
+        }, lines: [['you', 'A town built for people who need somewhere to start again.']] },
+        { set: null, minT: 3.0, view: function (t) {
+          return { pos: { x: 356 + t * 4, y: 5 + t * 0.25, z: 40 - t * 7 }, look: { x: 350, y: 1.5, z: 110 }, fov: 46 };
+        }, lines: [['you', 'The night is yours.'] ] }
+      ] };
+      GAME.scenes.play(intro, function () { GAME.prefs.openWorldIntro = true; GAME.save(); });
+    }
     // the click (or Enter) that started the game is a gesture the lock can
     // ride on: without this the mouse did nothing until an unexplained second
     // click into the canvas

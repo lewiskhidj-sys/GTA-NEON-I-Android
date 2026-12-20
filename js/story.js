@@ -86,6 +86,13 @@ GAME.story = (function () {
   }
 
   function bests() { return GAME.bests || {}; }
+  function rewards() {
+    GAME.prefs = GAME.prefs || {};
+    if (!GAME.prefs.storyRewards || typeof GAME.prefs.storyRewards !== 'object') GAME.prefs.storyRewards = {};
+    return GAME.prefs.storyRewards;
+  }
+  function rewardClaimed(id) { return !!rewards()[id]; }
+  function claimReward(id) { var r = rewards(); if (r[id]) return false; r[id] = true; return true; }
   function anyBest() { for (var k in bests()) return true; return false; }
   function heistStep() { return (GAME.prefs && GAME.prefs.heist && GAME.prefs.heist.step) || 0; }
   // the record from before there was a chain: a best on file was a job done
@@ -417,6 +424,8 @@ GAME.story = (function () {
     set step(v) { var s = state(); s.step = typeof v === 'string' ? Math.max(0, index(v)) : Math.max(0, Math.min(CHAIN.length, v | 0)); callT = -1; s.rang = 0; s.back = false; s.nudged = null; backT = -1; },
     get total() { return CHAIN.length; },
     get legacy() { return !!state().legacy; },
+    rewardClaimed: rewardClaimed,
+    claimReward: claimReward,
     // the record as an old save would be walked into it (headless)
     testMigrate: function () { return migrate(); },
     // (and a place on the old chain, read along this one)

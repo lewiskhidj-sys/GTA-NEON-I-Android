@@ -436,8 +436,11 @@ GAME.scenes = (function () {
     return true;
   }
   function skip() { if (cur) end(true); return true; }
+  // Leave a scene because its runtime mode is ending. Unlike skip(), this never
+  // invokes a mission/story completion callback.
+  function cancel() { if (cur) end(false, true); return true; }
 
-  function end(skipped) {
+  function end(skipped, cancelled) {
     var c = cur;
     if (!c) return;
     clearStage();
@@ -455,7 +458,7 @@ GAME.scenes = (function () {
     if (GAME.syncOverlayMusic) GAME.syncOverlayMusic();
     if (GAME.regainPointer) GAME.regainPointer();
     if (GAME.track && skipped) GAME.track('scene-skipped');
-    if (c.done) c.done(!!skipped);
+    if (c.done && !cancelled) c.done(!!skipped);
   }
 
   // ---------- each tick (main.js, in place of the world's) ----------
@@ -596,6 +599,7 @@ GAME.scenes = (function () {
     key: key,
     advance: advance,
     skip: skip,
+    cancel: cancel,
     get enabled() { return enabled; },
     set enabled(v) { enabled = !!v; },
     get active() { return !!cur; },

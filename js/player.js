@@ -72,6 +72,10 @@ function loadSave() {
     if (typeof s.cash === 'number') P.cash = s.cash;
     GAME.bests = s.bests || {};
     GAME.prefs = s.prefs || {};
+    // Phase 2.8 preferences are additive; old saves keep all existing progress.
+    if (!GAME.prefs.storyRewards || typeof GAME.prefs.storyRewards !== 'object') GAME.prefs.storyRewards = {};
+    if (GAME.prefs.openWorldIntro === undefined) GAME.prefs.openWorldIntro = false;
+    if (!GAME.prefs.profileVersion) GAME.prefs.profileVersion = 2.8;
     // the body comes back the way it was left: condition, armor, and the
     // whole loadout with its ammo (fists are a birthright, not cargo)
     if (typeof s.health === 'number') P.health = U.clamp(s.health, 1, 100);

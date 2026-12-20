@@ -808,6 +808,12 @@ GAME.missions = (function () {
     });
   }
   function storyRing(d) { return !!(GAME.story && GAME.story.enabled && GAME.story.isStory(d.id)); }
+  function defEligible(d) {
+    if (d.isla && !(GAME.isla && GAME.isla.isOpen())) return false;
+    // Story rings are mode-owned: Open World never leaks them into the city.
+    if (GAME.freeRoam && storyRing(d)) return false;
+    return !GAME.story || GAME.story.available(d);
+  }
   function ringColor(d) { return storyRing(d) ? MARKER_COLORS.story : MARKER_COLORS[d.type]; }
 
   function init() {
@@ -832,6 +838,7 @@ GAME.missions = (function () {
       rm.position.set(g.door.x - 4, 1.7, g.door.z);
       GAME.scene.add(rm);
     });
+    syncMarkers();
   }
 
   function bestKey(d) { return d.id; }
@@ -839,9 +846,13 @@ GAME.missions = (function () {
   // island work only shows up once the bridges are open — and a ring is only
   // out at all where the story has got to (story.js: the next story job, and
   // the side work it has opened)
-  function defAvailable(d) {
-    if (d.isla && !(GAME.isla && GAME.isla.isOpen())) return false;
-    return !GAME.story || GAME.story.available(d);
+  function defAvailable(d) { return defEligible(d); }
+  function syncMarkers() {
+    var visible = !GAME.onJob();
+    for (var i = 0; i < markers.length; i++) {
+      var m = markers[i];
+      m.mesh.visible = visible && defEligible(m.def);
+    }
   }
 
   // a kerbside spot between minR and maxR of the origin. Verifies the result is
@@ -2782,7 +2793,8 @@ GAME.missions = (function () {
   }
 
   function setMarkersVisible(v) {
-    for (var i = 0; i < markers.length; i++) markers[i].mesh.visible = v;
+    if (!v) { for (var i = 0; i < markers.length; i++) markers[i].mesh.visible = false; return; }
+    syncMarkers();
   }
 
   function finish(win, reason) {
@@ -2792,8 +2804,10 @@ GAME.missions = (function () {
     if (GAME.guide) GAME.guide.finished(d, win, reason === ABANDONED);
     if (d.id === 'icecream') clearIceServed();   // the wasted/failed path skips endJob
     // (a replay of a story job pays in best times, not money)
-    var reward = active.replay ? 0 : active.reward || d.reward || 0;
+    var story = storyRing(d), storyFirst = false;
     if (win) {
+      storyFirst = story && !active.replay && GAME.story && GAME.story.claimReward && GAME.story.claimReward(d.id);
+      var reward = active.replay ? 0 : story ? (storyFirst ? (active.reward || d.reward || 0) : 0) : (active.reward || d.reward || 0);
       var value = d.type === 'rampage' ? Math.floor(active.score) : Math.round((active.wonT !== undefined ? active.wonT : active.t) * 10) / 10;
       var bests = GAME.bests || (GAME.bests = {});
       var prev = bests[bestKey(d)];
@@ -2801,7 +2815,7 @@ GAME.missions = (function () {
       if (isBest) bests[bestKey(d)] = value;
       // a story job moves the story on (story.js): its ring is gone, the
       // next one is called, and whatever it changes in the town follows
-      var story = storyRing(d), moved = story && GAME.story.advance(d.id);
+      var moved = story && GAME.story.advance(d.id);
       // Rico's last ride makes the papers (herald.js — the once-only story)
       if (d.id === 'hit2' && prev === undefined && !active.replay && GAME.herald) GAME.herald.front('rico');
       // and the Señora's key is the end of the story: Rico's villa is yours
@@ -2963,6 +2977,17 @@ GAME.missions = (function () {
     GAME.hud.fadeSet(0);   // a start that dies mid-blackout takes the black with it
     GAME.hud.missionEnd();
     GAME.save();
+  }
+
+  function resetRuntimeForMode() {
+    retry = null;
+    if (active) cleanup();
+    else {
+      cpMarker.visible = false;
+      if (crate) crate.visible = false;
+      setMarkersVisible(true);
+      GAME.hud.missionEnd();
+    }
   }
 
   function reclaimGrant() {
@@ -3629,6 +3654,7 @@ GAME.missions = (function () {
     // headless: which act a story job is on, and what it is
     get act() { return active && active.stage ? { index: active.actIndex, kind: active.stage.kind, left: active.stage.left, men: active.stage.men ? active.stage.men.length : 0 } : null; },
     get active() { return active; },
+    refreshMarkers: syncMarkers,
     // headless hooks, so the generators can be sampled without playing a shift
     testDropBand: function (lv) { var a = active; active = { level: lv, def: { id: 'taxifare' } }; var r = dropBand(); active = a; return r; },
     testWaitSpot: kerbWaitSpot,
@@ -3641,6 +3667,7 @@ GAME.missions = (function () {
     update: update,
     failActive: failActive,
     abandon: abandon,
+    resetRuntimeForMode: resetRuntimeForMode,
     notifyChaos: notifyChaos,
     chimed: chimed,
     rattled: rattled,

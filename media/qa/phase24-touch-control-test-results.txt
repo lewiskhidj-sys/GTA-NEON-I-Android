@@ -1,3 +1,18 @@
+GTA NEON I — Phase 2.4 two-thumb touch-control verification
+Date: 2026-12-20
+
+[PASS] All js/*.js files passed node --check.
+[PASS] git diff --check passed.
+[PASS] Left interaction zone is safe-area-aware, 43% wide, and mirrors with handedness.
+[PASS] Right action controls scale from 82% to 100% based on landscape viewport width.
+[PASS] On-foot FIRE/JUMP bottom rail, AIM/ENTER/RUN secondary row, and WPN secondary control are grouped on the right.
+[PASS] Vehicle GAS/BRAKE bottom rail and EXIT/HORN/RADIO/JOB secondary row are grouped on the right.
+[PASS] Existing contextual hide/show logic still removes foot controls while driving.
+[PASS] Existing stick, camera, touchcancel, tapOnly, releaseButtons, and resize interruption paths remain present.
+[PASS] setLabel updates contextual text without removing SVG icons.
+
+[NOT RUN] Existing Playwright smoke/regression suites: Playwright is not installed in this sandbox.
+[PENDING] Physical Android multi-touch, emulator, and device validation.
 
 
 [PASS] GitHub Actions Android workflow 50622327968 completed successfully for commit a5a393fcdca882d14e6cabcdd19803a06bbc0a4c.

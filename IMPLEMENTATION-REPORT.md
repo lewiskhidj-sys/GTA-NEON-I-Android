@@ -106,3 +106,13 @@ The Capacitor-generated Android project is now patched during every GitHub Actio
 The APK verification script now fails unless the generated manifest contains `sensorLandscape`, in addition to checking that a non-trivial debug APK exists. The existing game code, CSS orientation guard, menus, gameplay, touch controls, saves, Settings, pause flow, and browser/native Back bridge were not otherwise redesigned.
 
 The workflow was updated to run the manifest patch before Capacitor sync and APK compilation. Run `50618052712` passed all workflow steps: Capacitor project generation, native orientation patch, icon generation, Gradle debug APK build, APK existence verification, APK upload, and Android-ready project upload. The APK archive contained 565 files and was recognized as an Android package by the sandbox file inspector.
+
+## Phase 2.4 — professional two-thumb mobile controls
+
+The touch layer now uses two explicit interaction regions. The lower-left region owns movement/steering through the existing 360-degree virtual stick; the lower-right region owns the contextual action/driving cluster. The stick zone is safe-area-aware, mirrored by the existing left-handed preference, and remains `touch-action:none` so native page scrolling cannot steal an active gameplay gesture.
+
+On foot, FIRE and JUMP form the bottom action rail, AIM and contextual ENTER sit directly above it, RUN stays in the same compact right-thumb stack, and WPN is a smaller secondary control on the lower rail. In vehicles, GAS and BRAKE form the separated bottom driving rail; EXIT, HORN, RADIO, and JOB occupy a smaller row directly above, with aircraft and gunship controls reusing those contextual slots. Irrelevant foot controls are still hidden while driving, and all existing flags, callbacks, tap-only behavior, touch cancellation, and handedness mirroring remain intact.
+
+Dynamic controls now scale down to 82% on narrower landscape viewports and anchor to safe-area edge calculations rather than relying only on fixed screen coordinates. Resize/rotation reapplies the layout and releases the active stick/camera touch. A `setLabel` helper updates contextual labels without replacing the inline SVG icon, fixing the previous risk where `GAS`, `BRAKE`, or `JOB` state changes could erase their icon.
+
+All JavaScript syntax and diff checks passed. The existing Playwright smoke/regression suites were not executable in this sandbox because the repository does not include Playwright and it was not installed in the available environment. Responsive authored-coordinate and contextual source checks were completed; physical Android multi-touch, emulator, and device testing remain pending.

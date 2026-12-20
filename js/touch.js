@@ -52,6 +52,8 @@ GAME.touch = (function () {
     if (opts && opts.zone) b.setAttribute('data-zone', opts.zone);
     b.innerHTML = '<span class="ticon">' + controlGlyph(label) + '</span><span class="tlabel">' + label + '</span>';
     b.__inset = right;   // authored as an inset from the thumb's own edge
+    b.__bottom = bottom;
+    b.__size = size;
     b.style.right = right + 'px';
     b.style.bottom = bottom + 'px';
     b.style.width = size + 'px';
@@ -226,30 +228,30 @@ GAME.touch = (function () {
     // on foot
     btns.fire = mkBtn('FIRE', 24, 24, 80, { flag: 'fire', zone: 'primary', press: function () { T.firePressed = true; } });
     btns.jump = mkBtn('JUMP', 114, 24, 70, { flag: 'jump', zone: 'secondary' });
-    btns.aim = mkBtn('AIM', 28, 118, 60, { flag: 'aim', zone: 'utility', toggle: true });
-    btns.enter = mkBtn('ENTER', 108, 118, 58, { flag: 'enter', zone: 'utility' });
-    btns.run = mkBtn('RUN', 190, 150, 58, { flag: 'run', zone: 'secondary', toggle: true });
+    btns.aim = mkBtn('AIM', 24, 112, 60, { flag: 'aim', zone: 'utility', toggle: true });
+    btns.enter = mkBtn('ENTER', 104, 112, 56, { flag: 'enter', zone: 'utility' });
+    btns.run = mkBtn('RUN', 198, 112, 54, { flag: 'run', zone: 'secondary', toggle: true });
     // a tap steps to the next weapon; held, it is the weapon wheel (arsenal.js)
-    btns.wpn = mkBtn('WPN', 108, 192, 52, { flag: 'wpnHeld', zone: 'utility', press: function () { T.wpnTap = true; } });
+    btns.wpn = mkBtn('WPN', 200, 24, 50, { flag: 'wpnHeld', zone: 'utility', press: function () { T.wpnTap = true; } });
     footBtns.push(btns.fire, btns.jump, btns.aim, btns.enter, btns.run, btns.wpn);
     // in car: GAS in the corner, BRAKE right next to it (never stacked above)
     btns.gas = mkBtn('GAS', 24, 24, 84, { flag: 'gas', zone: 'primary' });
     btns.brake = mkBtn('BRAKE', 118, 24, 76, { flag: 'brake', zone: 'secondary' });
-    btns.handbrake = mkBtn('⇋', 28, 118, 60, { flag: 'handbrake', zone: 'utility' });
-    btns.exit = mkBtn('EXIT', 122, 118, 58, { flag: 'enter', zone: 'utility' });
+    btns.handbrake = mkBtn('⇋', 28, 118, 56, { flag: 'handbrake', zone: 'utility' });
+    btns.exit = mkBtn('EXIT', 104, 112, 56, { flag: 'enter', zone: 'utility' });
     btns.driveby = mkBtn('FIRE', 216, 28, 64, { flag: 'driveByAuto', zone: 'primary' });
-    btns.job = mkBtn('JOB', 108, 192, 52, { tapOnly: true, zone: 'utility', press: function () { T.job = true; } });
-    btns.radio = mkBtn('RADIO', 170, 192, 48, { tapOnly: true, zone: 'utility', press: function () { GAME.switchRadio(1); } });
-    btns.horn = mkBtn('HORN', 216, 118, 58, { flag: 'hornHeld', zone: 'secondary', press: function () { T.horn = true; } });
+    btns.job = mkBtn('JOB', 296, 112, 50, { tapOnly: true, zone: 'utility', press: function () { T.job = true; } });
+    btns.radio = mkBtn('RADIO', 240, 112, 48, { tapOnly: true, zone: 'utility', press: function () { GAME.switchRadio(1); } });
+    btns.horn = mkBtn('HORN', 176, 112, 56, { flag: 'hornHeld', zone: 'secondary', press: function () { T.horn = true; } });
     // the TALON's arsenal: chin gun and rockets, shown only in the gunship
     // (they drive the same fire/aim flags the gunship reads in aircraft.js)
     btns.gsGun = mkBtn('GUN', 216, 28, 64, { flag: 'fire', zone: 'primary' });
-    btns.gsRkt = mkBtn('RKT', 216, 118, 58, { flag: 'aim', zone: 'secondary' });
+    btns.gsRkt = mkBtn('RKT', 176, 112, 56, { flag: 'aim', zone: 'secondary' });
     // the plane's barrel roll, which Q/E and a pad's bumpers had and a
     // touchscreen did not; they take the slots the horn and handbrake leave
     // empty in the air
-    btns.rollL = mkBtn('⟲', 216, 118, 58, { flag: 'rollL', zone: 'secondary' });
-    btns.rollR = mkBtn('⟳', 28, 118, 58, { flag: 'rollR', zone: 'utility' });
+    btns.rollL = mkBtn('⟲', 176, 112, 56, { flag: 'rollL', zone: 'secondary' });
+    btns.rollR = mkBtn('⟳', 28, 118, 56, { flag: 'rollR', zone: 'utility' });
     carBtns.push(btns.gas, btns.brake, btns.handbrake, btns.driveby, btns.exit, btns.radio, btns.job, btns.gsGun, btns.gsRkt, btns.horn,
       btns.rollL, btns.rollR);
     // a failed run's retry offer, on foot or at the wheel (missions.js)
@@ -353,6 +355,7 @@ GAME.touch = (function () {
     // you into the sea.
     window.addEventListener('resize', function () {
       checkOrientation();
+      applyHandedness();
       if (stickId !== null) releaseStick();
       camId = null;
     });
@@ -381,15 +384,20 @@ GAME.touch = (function () {
   function applyHandedness() {
     if (!enabled) return;
     var all = footBtns.concat(carBtns);
+    var scale = Math.min(1, Math.max(.82, window.innerWidth / 844));
     for (var i = 0; i < all.length; i++) {
       var b = all[i];
       if (b.__inset === undefined) continue;
-      b.style.right = lefty ? 'auto' : b.__inset + 'px';
-      b.style.left = lefty ? b.__inset + 'px' : 'auto';
+      var inset = Math.round(b.__inset * scale), bottom = Math.round(b.__bottom * scale), size = Math.round(b.__size * scale);
+      b.style.right = lefty ? 'auto' : 'calc(max(14px, env(safe-area-inset-right, 0px)) + ' + inset + 'px)';
+      b.style.left = lefty ? 'calc(max(14px, env(safe-area-inset-left, 0px)) + ' + inset + 'px)' : 'auto';
+      b.style.bottom = 'calc(max(14px, env(safe-area-inset-bottom, 0px)) + ' + bottom + 'px)';
+      b.style.width = size + 'px'; b.style.height = size + 'px';
+      b.style.minWidth = size + 'px'; b.style.minHeight = size + 'px';
     }
     if (stickZone) {
-      stickZone.style.left = lefty ? 'auto' : '0';
-      stickZone.style.right = lefty ? '0' : 'auto';
+      stickZone.style.left = lefty ? 'auto' : 'env(safe-area-inset-left, 0px)';
+      stickZone.style.right = lefty ? 'env(safe-area-inset-right, 0px)' : 'auto';
     }
   }
   // the half of the screen the stick does NOT own
@@ -413,6 +421,7 @@ GAME.touch = (function () {
   // Nothing outside this file touches these elements.
   function setDisplay(el, v) { if (el._disp !== v) { el._disp = v; el.style.display = v; } }
   function setText(el, v) { if (el._text !== v) { el._text = v; el.textContent = v; } }
+  function setLabel(el, v) { var label = el && el.querySelector('.tlabel'); if (label) setText(label, v); else setText(el, v); }
   function show(btn, on) { if (btn) setDisplay(btn, on ? 'flex' : 'none'); }
 
   // Every flag the buttons own, let go together.
@@ -516,8 +525,8 @@ GAME.touch = (function () {
       var air = heli || plane;
       show(btns.gas, true); show(btns.brake, true); show(btns.exit, true);
       // aircraft repurpose GAS/BRAKE; hide ground-only buttons
-      setText(btns.gas, heli ? '▲ UP' : plane ? 'THR+' : 'GAS');
-      setText(btns.brake, heli ? '▼ DN' : plane ? 'THR−' : 'BRAKE');
+      setLabel(btns.gas, heli ? 'UP' : plane ? 'THR+' : 'GAS');
+      setLabel(btns.brake, heli ? 'DN' : plane ? 'THR−' : 'BRAKE');
       show(btns.handbrake, !air);
       // the radio plays in the air too (, and . work there on a keyboard):
       // its slot is free in every aircraft, so the button stays
@@ -531,7 +540,7 @@ GAME.touch = (function () {
       // touchscreen had no way to clock off but stepping out
       var onShift = !!(GAME.missions && GAME.missions.active && GAME.missions.active.def.job);
       show(btns.job, !air && (onShift || !!GAME.jobAvailable));
-      setText(btns.job, onShift ? 'END' : 'JOB');
+      setLabel(btns.job, onShift ? 'END' : 'JOB');
       // the gunship gets its own trigger pair — before this, the TALON had
       // no way to fire on touch at all (FIRE/AIM live in the foot cluster)
       show(btns.gsGun, gunship);

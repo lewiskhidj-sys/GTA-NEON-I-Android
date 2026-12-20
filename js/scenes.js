@@ -458,7 +458,11 @@ GAME.scenes = (function () {
     if (GAME.syncOverlayMusic) GAME.syncOverlayMusic();
     if (GAME.regainPointer) GAME.regainPointer();
     if (GAME.track && skipped) GAME.track('scene-skipped');
-    if (c.done && !cancelled) c.done(!!skipped);
+    // Clear the callback before invoking it: input/cleanup can re-enter scene
+    // code, but completion must never be delivered twice.
+    var done = c.done;
+    c.done = null;
+    if (done && !cancelled) done(!!skipped);
   }
 
   // ---------- each tick (main.js, in place of the world's) ----------

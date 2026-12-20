@@ -1,5 +1,6 @@
 (function () {
   var renderer, accumulator = 0, lastT = 0;
+  GAME.bootReady = false;
   var navHandling = false;
   function navUrl() { return location.href.split('#')[0]; }
   function navReplace(kind, section) { try { history.replaceState({ neon: kind, section: section || 'main' }, '', navUrl()); } catch (e) {} }
@@ -146,6 +147,7 @@
     for (var ci = 0; ci < culled.length; ci++) culled[ci].frustumCulled = true;
     // only now can a press do anything: the title stops saying LOADING
     GAME.hud.titleReady();
+    GAME.bootReady = true;
 
     window.addEventListener('resize', function () {
       camera.aspect = window.innerWidth / window.innerHeight;
@@ -278,12 +280,12 @@
       GAME.startGame();
     };
     GAME.titlePress = function () {
-      if (GAME.started) return;
+      if (!GAME.bootReady || GAME.started) return;
       titleSound();
       GAME.showMainMenu();
     };
     function titleGesture() {
-      if (GAME.started) return;
+      if (!GAME.bootReady || GAME.started) return;
       titleSound();
     }
     window.addEventListener('pointerdown', titleGesture);
@@ -520,7 +522,7 @@
   GAME.mode = 'free';
   GAME.freeRoam = true;
   GAME.startGame = function () {
-    if (GAME.started) return;
+    if (!GAME.bootReady || GAME.started) return;
     GAME.started = true;
     navReplace('game');
     GAME.analytics.start();
@@ -568,7 +570,15 @@
           return { pos: { x: 356 + t * 4, y: 5 + t * 0.25, z: 40 - t * 7 }, look: { x: 350, y: 1.5, z: 110 }, fov: 46 };
         }, lines: [['you', 'The night is yours.'] ] }
       ] };
-      GAME.scenes.play(intro, function () { GAME.prefs.openWorldIntro = true; GAME.save(); });
+      GAME.scenes.play(intro, function () {
+        // Mark immediately, but defer the synchronous localStorage write until
+        // after teardown so skip returns to the first playable frame without
+        // blocking the input stack. The flag also makes duplicate callbacks
+        // harmless and preserves the one-time intro save semantics.
+        if (GAME.prefs.openWorldIntro) return;
+        GAME.prefs.openWorldIntro = true;
+        setTimeout(function () { if (GAME.save) GAME.save(); }, 0);
+      });
     }
     // the click (or Enter) that started the game is a gesture the lock can
     // ride on: without this the mouse did nothing until an unexplained second

@@ -230,9 +230,9 @@ GAME.touch = (function () {
     btns.jump = mkBtn('JUMP', 114, 24, 70, { flag: 'jump', zone: 'secondary' });
     btns.aim = mkBtn('AIM', 24, 112, 60, { flag: 'aim', zone: 'utility', toggle: true });
     btns.enter = mkBtn('ENTER', 104, 112, 56, { flag: 'enter', zone: 'utility' });
-    btns.run = mkBtn('RUN', 198, 112, 54, { flag: 'run', zone: 'secondary', toggle: true });
+    btns.run = mkBtn('RUN', 200, 24, 54, { flag: 'run', zone: 'secondary', toggle: true });
     // a tap steps to the next weapon; held, it is the weapon wheel (arsenal.js)
-    btns.wpn = mkBtn('WPN', 200, 24, 50, { flag: 'wpnHeld', zone: 'utility', press: function () { T.wpnTap = true; } });
+    btns.wpn = mkBtn('WPN', 260, 24, 50, { flag: 'wpnHeld', zone: 'utility', press: function () { T.wpnTap = true; } });
     footBtns.push(btns.fire, btns.jump, btns.aim, btns.enter, btns.run, btns.wpn);
     // in car: GAS in the corner, BRAKE right next to it (never stacked above)
     btns.gas = mkBtn('GAS', 24, 24, 84, { flag: 'gas', zone: 'primary' });

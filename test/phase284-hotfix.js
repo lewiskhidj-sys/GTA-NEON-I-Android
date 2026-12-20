@@ -11,6 +11,8 @@ const main = read('js/main.js');
 const hud = read('js/hud.js');
 const missions = read('js/missions.js');
 const touch = read('js/touch.js');
+const player = read('js/player.js');
+const peds = read('js/peds.js');
 const cast = read('js/cast.js');
 const index = read('index.html');
 const capacitor = read('capacitor.config.json');
@@ -24,6 +26,9 @@ assert(main.includes("GAME.nav.setMode(GAME.freeRoam ? 'open-world' : 'story')")
 assert(missions.includes('if (GAME.nav && GAME.nav.clear) GAME.nav.clear();'), 'mission start replaces stale manual destination');
 assert(touch.includes('activeTouches'), 'touch buttons track independent touch identifiers');
 assert(touch.includes("{ flag: 'run', zone: 'secondary', hold: true }"), 'RUN is a held control');
+assert(player.includes("if (T.run && Math.abs(mx) + Math.abs(mz) < 0.05) mz = 1;"), 'RUN alone supplies forward movement');
+assert(peds.includes('function addFaceFeatures(head, skin, hairCol)'), 'world characters receive shared 3D face features');
+for (const part of ['ears', 'eyes', 'brows', 'nose', 'mouth']) assert(peds.includes(part), `3D face source includes ${part}`);
 assert(cast.includes("name: 'JAYMOH', first: 'Jaymoh', full: 'Jaymoh'"), 'protagonist identity is Jaymoh');
 assert(index.includes('GTA: Neon I'), 'visible web branding uses official title');
 assert(capacitor.includes('"appId": "com.gta.neoni.game"'), 'package id remains compatible');

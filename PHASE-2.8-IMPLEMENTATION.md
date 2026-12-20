@@ -65,3 +65,19 @@ The loading label and `GAME.bootReady` guard did not cover the full pointer life
 ### Verification
 
 All JavaScript files passed `node --check`; `git diff --check` passed; and `test/phase284-hotfix.js` passed. The harness checks the splash transition barrier, repeated mode transitions with exactly one Story navigation target, independent RUN touch ownership, Jaymoh branding, official title branding, package ID preservation, and save-key compatibility. No Playwright, Chromium, or unnecessary dependencies were installed. No emulator or physical-device test was performed; Android verification is limited to the existing GitHub Actions APK workflow and artifact inspection.
+
+## New authorized post-2.8.4 hotfix: RUN-forward movement and 3D faces
+
+### Root causes
+
+The held mobile RUN flag enabled sprint but supplied no movement vector, so holding RUN without the left movement joystick produced no locomotion. World characters were created through a shared box-head pedestrian builder, but that head had no 3D facial parts; named portraits did not address the world meshes used by Jaymoh, story and mission characters, pedestrians, drivers, cops, and displays.
+
+### Focused implementation
+
+`player.js` now supplies a forward movement fallback when mobile RUN is held and the accumulated keyboard, joystick, and gamepad direction is effectively zero. The fallback uses Jaymoh's current facing direction through the existing movement integration, targets the existing sprint speed, and yields to any real joystick direction so the left stick still steers while RUN is held.
+
+`peds.js` now adds a shared-resource 3D face group to every `buildPedMesh()` result. Each character receives skin-colored ears and nose, white eyes with dark pupils, hair-colored eyebrows, and a visible dark mouth. Because the builder is used by the player, named scene characters, mission NPCs, pedestrians, cops, vehicle drivers, interiors, shops, and heist characters, the feature set applies across all identified humanoid construction paths without changing save data, missions, wardrobe APIs, or offline behavior.
+
+### Verification
+
+All JavaScript files passed `node --check`; `git diff --check` passed; and the extended dependency-free `test/phase284-hotfix.js` harness passed. The harness now checks the RUN-alone forward fallback, the shared facial-feature builder, and all five required feature categories: eyebrows, eyes, nose, mouth, and ears. No emulator or physical-device test was performed; Android validation is limited to the GitHub Actions build and artifact inspection described below.

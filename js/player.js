@@ -1113,6 +1113,10 @@ function updateOnFoot(dt) {
   if (GAME.key('KeyD')) mx += 1;
   if (T.active) { mx += T.stickX; mz += -T.stickY; }
   if (GAME.pad.on) { mx += GAME.pad.lx; mz += -GAME.pad.ly; }   // the left stick
+  // RUN is also a forward-drive control on touch: holding it alone makes
+  // Jaymoh move in the direction he is facing. Any joystick direction wins
+  // over this fallback, so the stick still steers while RUN is held.
+  if (T.run && Math.abs(mx) + Math.abs(mz) < 0.05) mz = 1;
   // money down at Gull Downs: you stand at the terminal and watch your race
   // (derby.js; the jump button skips ahead instead)
   var held = !!(GAME.derby && GAME.derby.holding);

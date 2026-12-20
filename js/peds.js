@@ -92,6 +92,36 @@ var PED_SKINS = [0xeac8a8, 0xc89878, 0x8a6848, 0x6a4c34, 0xf0d8c0];
 var PED_HAIR_COLORS = [0x1c1a18, 0x5a3c22, 0x2e2018, 0xd8b86a, 0xa8482a, 0x8a8a90];
 var PED_HAIR_STYLES = ['crew', 'crew', 'crew', 'flattop', 'flattop', 'pompadour', 'mullet', 'afro', 'ponytail', 'mohawk'];
 
+// Every world character gets a small, shared 3D face rather than a blank box
+// head. The parts sit just proud of the head's front and use shared resources,
+// so the crowd pays for the feature hierarchy once, not once per character.
+function addFaceFeatures(head, skin, hairCol) {
+  var face = new THREE.Group();
+  var white = sharedLambert(0xfff8f0), dark = sharedLambert(0x24141a);
+  var skinMat = sharedLambert(skin), hairMat = sharedLambert(hairCol || 0x24161a);
+  function box(w, h, d, mat, x, y, z, rz) {
+    var m = new THREE.Mesh(sharedBoxGeo(w, h, d), mat);
+    m.position.set(x, y, z);
+    if (rz) m.rotation.z = rz;
+    face.add(m);
+    return m;
+  }
+  // ears, eyes and brows
+  box(0.035, 0.075, 0.045, skinMat, -0.145, 0.005, 0, 0);
+  box(0.035, 0.075, 0.045, skinMat, 0.145, 0.005, 0, 0);
+  box(0.052, 0.032, 0.014, white, -0.055, 0.045, 0.137, 0);
+  box(0.052, 0.032, 0.014, white, 0.055, 0.045, 0.137, 0);
+  box(0.018, 0.023, 0.016, dark, -0.055, 0.045, 0.149, 0);
+  box(0.018, 0.023, 0.016, dark, 0.055, 0.045, 0.149, 0);
+  box(0.064, 0.012, 0.018, hairMat, -0.055, 0.09, 0.139, -0.08);
+  box(0.064, 0.012, 0.018, hairMat, 0.055, 0.09, 0.139, 0.08);
+  // nose bridge/tip and a visible mouth plane
+  box(0.022, 0.062, 0.035, skinMat, 0, -0.005, 0.15, 0);
+  box(0.058, 0.018, 0.014, dark, 0, -0.075, 0.145, 0);
+  head.add(face);
+  return face;
+}
+
 function buildPedMesh(opts) {
   opts = opts || {};
   var g = new THREE.Group();
@@ -123,6 +153,8 @@ function buildPedMesh(opts) {
   var head = new THREE.Mesh(sharedBoxGeo(0.26, 0.28, 0.26), mats.skin);
   head.position.y = 1.6;
   g.add(head);
+  var faceHair = look && look.hairCol !== undefined ? look.hairCol : (opts.cop ? 0x17151a : U.pick(Math.random, PED_HAIR_COLORS));
+  addFaceFeatures(head, skin, faceHair);
   if (opts.army) {
     // a soldier's helmet, not a patrolman's cap: domed, and down over the ears
     var helm = new THREE.Mesh(sharedBoxGeo(0.34, 0.15, 0.34), mats.pants);

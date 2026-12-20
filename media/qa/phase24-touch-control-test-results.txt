@@ -27,3 +27,7 @@ GTA NEON I — Phase 2.5 positioning-correction verification
 [PASS] js/touch.js passed node --check and git diff --check passed.
 [NOT RUN] Fresh on-foot/driving screenshots and Playwright smoke/regression execution: browser automation is unavailable in this sandbox.
 [PENDING] Physical Android installation, emulator, and real-device touch validation.
+
+[PASS] Phase 2.5 source commit 5ca3977445ea1a4cf5ef505e2f416530c6741f25 built successfully in GitHub Actions run 50624236144.
+[PASS] Phase 2.5 APK is 11,779,624 bytes, identified as an Android package, and passed unzip integrity verification.
+[PASS] Native sensorLandscape configuration, APK verification, and artifact upload passed in the Phase 2.5 workflow.

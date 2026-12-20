@@ -129,3 +129,9 @@ The downloaded `gta-neon-i-debug-apk` artifact is `app-debug.apk` (11,786,380 by
 This focused follow-up preserved the Phase 2.4 control architecture and changed only the authored on-foot positions. RUN moved from the isolated middle-right utility row into the lower-right action rail beside JUMP and FIRE. WPN moved immediately inboard as the secondary control in the same rail. FIRE, JUMP, RUN, and WPN now form one coherent right-thumb action area; AIM and contextual ENTER remain directly above it. The left movement/steering zone, safe-area anchoring, vehicle GAS/BRAKE rail, vehicle secondary controls, icons, labels, flags, callbacks, multi-touch paths, keyboard controls, pause behavior, and game systems were not replaced.
 
 The coordinate check passed at 844×390, 1024×390, and 1280×390 landscape widths with no intra-group overlaps or clipping in the authored control rectangles. JavaScript syntax and `git diff --check` also passed. The existing Playwright smoke/regression suites and requested fresh mode screenshots were not run because Playwright/browser automation is unavailable in this sandbox; physical-device and emulator validation remain unavailable.
+
+## Phase 2.5 Android build result
+
+The Phase 2.5 source commit `5ca3977445ea1a4cf5ef505e2f416530c6741f25` was built successfully by GitHub Actions run `50624236144`: https://github.com/lewiskhidj-sys/GTA-NEON-I-Android/actions/runs/50624236144. The workflow passed native `sensorLandscape` configuration, Capacitor preparation, Gradle debug APK compilation, APK verification, and artifact upload.
+
+The downloaded Phase 2.5 `gta-neon-i-debug-apk` artifact is `/home/ubuntu/work/GTA-NEON-I-android-artifacts-phase25/apk/app-debug.apk`, 11,779,624 bytes. It was identified as an Android package and passed ZIP integrity verification.

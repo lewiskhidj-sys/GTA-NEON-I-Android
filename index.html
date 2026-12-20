@@ -42,10 +42,13 @@
     inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px); }
   #hud .panel { position:absolute; }
 
-  #minimap-wrap { left:14px; bottom:14px; width:180px; height:180px; border-radius:50%;
+  #minimap-wrap { left:14px; top:14px; width:180px; height:180px; border-radius:50%;
     border:3px solid rgba(255,105,180,.75); box-shadow:0 0 14px rgba(255,105,180,.5), inset 0 0 20px rgba(0,0,0,.6);
     overflow:hidden; background:#0d0a18; }
   #minimap { width:100%; height:100%; }
+  #minimap-expand { position:absolute; right:5px; bottom:5px; width:28px; height:28px; display:flex; align-items:center; justify-content:center;
+    border:1px solid rgba(255,150,210,.75); border-radius:7px; background:rgba(10,4,20,.82); color:#ffe8f6; font:900 16px/1 Arial,sans-serif;
+    text-shadow:0 0 8px rgba(255,80,170,.8); cursor:pointer; pointer-events:auto; }
 
   #stat-block { right:16px; top:12px; text-align:right; }
   /* the town clock: a bedside-radio readout above the money */
@@ -111,6 +114,7 @@
   #scope .scope-x, #scope .scope-y { position:absolute; background:rgba(0,0,0,.85); }
   #scope .scope-x { left:calc(50% - min(36vh,36vw)); right:calc(50% - min(36vh,36vw)); top:50%; height:1px; }
   #scope .scope-y { top:calc(50% - min(36vh,36vw)); bottom:calc(50% - min(36vh,36vw)); left:50%; width:1px; }
+  #weapon-row { align-items:center; min-height:34px; }
   #weapon-line { margin-top:4px; font-size:15px; font-weight:700; color:#ffb3e2; text-shadow:0 0 8px rgba(255,80,170,.8); }
   #vehicle-line { margin-top:2px; font-size:13px; font-weight:800; letter-spacing:1px; display:none;
     text-shadow:0 0 8px rgba(0,0,0,.7); }
@@ -152,7 +156,8 @@
   #count-big { left:50%; top:34%; transform:translate(-50%,-50%); font-size:clamp(64px,15vh,116px); font-weight:900;
     font-style:italic; color:#8dffd8; text-shadow:0 0 26px rgba(60,255,190,.9), 4px 4px 0 #0a2a20;
     opacity:0; transition:opacity .2s; text-align:center; letter-spacing:6px; }
-  #mission-hud { left:50%; top:12px; transform:translateX(-50%); text-align:center; display:none; }
+  #mission-hud { left:50%; top:12px; transform:translateX(-50%); width:min(42vw,520px); max-width:calc(100vw - 430px); padding:6px 16px 8px; border:1px solid rgba(157,243,255,.22); border-radius:10px;
+    background:rgba(8,4,20,.62); box-shadow:0 5px 18px rgba(0,0,0,.22); text-align:center; display:none; }
   /* Lola's pager (hud.js pager): top left, clear of the mission title */
   #pager { left:16px; top:14px; max-width:min(380px,40vw); padding:8px 12px 10px; background:rgba(10,4,20,.84);
     border:1px solid rgba(255,79,163,.85); border-radius:6px; box-shadow:0 0 16px rgba(255,79,163,.4);
@@ -717,7 +722,7 @@
 
 <div id="low-health"></div>
 <div id="hud" style="display:none">
-  <div class="panel" id="minimap-wrap"><canvas id="minimap" width="180" height="180"></canvas></div>
+  <div class="panel" id="minimap-wrap"><canvas id="minimap" width="180" height="180"></canvas><button id="minimap-expand" type="button" aria-label="Expand map">»</button></div>
   <div class="panel" id="stat-block">
     <div id="clock">00:00</div>
     <div id="cash">$0</div>

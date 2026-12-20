@@ -1413,6 +1413,10 @@ function updateDriving(dt) {
     var dlc = drunkLevel();
     if (dlc > 0 && Math.abs(car.speed) > 2) c.steer = U.clamp(c.steer + (Math.sin(GAME.time * 0.8) * 0.3 + Math.sin(GAME.time * 2.1) * 0.12) * dlc, -1, 1);
     // the monster truck's party trick: Space launches it straight up
+    // BOOST is a separate touch action; Space remains the keyboard
+    // handbrake/monster-hop action. Feed the existing boostT physics so cars
+    // and bikes get a real acceleration burst rather than a visual-only tile.
+    if (T.boost && !car.spec.boat) car.boostT = Math.max(car.boostT || 0, 0.22);
     var wantHop = GAME.key('Space') || T.handbrake;
     if (car.spec.monster) {
       var mgy = GAME.city.driveSurfaceY(car.pos.x, car.pos.z, car.pos.y);

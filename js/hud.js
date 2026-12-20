@@ -26,7 +26,7 @@ GAME.hud = (function () {
   function $(id) { return document.getElementById(id); }
 
   function init() {
-    ['minimap', 'clock', 'cash', 'wanted-stars', 'health-fill', 'armor-fill', 'health-value', 'armor-value', 'weapon-line', 'radio-popup', 'zone-popup',
+    ['minimap', 'minimap-expand', 'clock', 'cash', 'wanted-stars', 'health-fill', 'armor-fill', 'health-value', 'armor-value', 'weapon-line', 'weapon-row', 'radio-popup', 'zone-popup',
       'msg-line', 'count-big', 'poi-hint', 'mission-hud', 'mission-title', 'mission-obj', 'mission-timer', 'title-screen', 'pause-screen',
       'wasted-screen', 'busted-screen', 'fade-layer', 'crt-layer', 'press-enter', 'title-best', 'pause-controls',
       'controls-bar', 'map-screen', 'bigmap', 'map-clear', 'map-close', 'pager', 'pager-face', 'pager-from', 'pager-text', 'enter-hint']
@@ -34,6 +34,10 @@ GAME.hud = (function () {
     var stars = '';
     for (var i = 0; i < 6; i++) stars += '<span>★</span>';
     el['wanted-stars'].innerHTML = stars;
+    if (el['minimap-expand']) {
+      el['minimap-expand'].addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); api.toggleMap(true); });
+      el['minimap-expand'].addEventListener('touchend', function (e) { e.preventDefault(); e.stopPropagation(); api.toggleMap(true); }, { passive: false });
+    }
     paintKeyHelp();
 
     dmgFlash = document.createElement('div');
@@ -1371,6 +1375,10 @@ GAME.hud = (function () {
       updateCashText();
     }
     var P = GAME.player;
+    // Weapon presentation belongs to the on-foot state. Boarding and exiting
+    // therefore update the actual row visibility from the authoritative player
+    // vehicle state rather than leaving FISTS or BAT over the driving HUD.
+    if (el['weapon-row']) el['weapon-row'].style.display = P.inCar ? 'none' : 'flex';
     // The town clock: dayPhase 0 is midnight, 0.5 is noon, 24 hours around
     // the wheel — pinned day or night freezes it with the sun. The 150 s day
     // makes a raw minute hand a blur (9.6 game-minutes a second), so it

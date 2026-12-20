@@ -31,3 +31,13 @@ GTA NEON I — Phase 2.5 positioning-correction verification
 [PASS] Phase 2.5 source commit 5ca3977445ea1a4cf5ef505e2f416530c6741f25 built successfully in GitHub Actions run 50624236144.
 [PASS] Phase 2.5 APK is 11,779,624 bytes, identified as an Android package, and passed unzip integrity verification.
 [PASS] Native sensorLandscape configuration, APK verification, and artifact upload passed in the Phase 2.5 workflow.
+
+GTA NEON I — Phase 2.6 release-critical verification
+[PASS] Weapon row visibility is linked to GAME.player.inCar and restores for on-foot state.
+[PASS] Minimap expand control is nested in the minimap container and remains docked by structure.
+[PASS] Mission header has bounded translucent contrast treatment; lifecycle APIs remain state-driven.
+[PASS] BOOST control uses a dedicated double-chevron icon and connects to existing boostT physics.
+[PASS] Native Android patcher adds immersive sticky fullscreen flags to MainActivity and reapplies them on focus.
+[PASS] All JavaScript files and scripts/configure-android.cjs passed node --check.
+[PASS] Phase 2.6 source assertions and 844x390, 1024x390, 1280x390 vehicle geometry checks passed.
+[NOT RUN] Playwright smoke/regression, fresh gameplay screenshots, physical Android system-bar behavior, emulator/device mission transitions, melee attachment, and NPC framing.

@@ -43,6 +43,7 @@ GAME.touch = (function () {
       RETRY: '<path d="M5 10a7 7 0 1 1 2 7M5 10V5m0 5h5" ' + common + '/>'
     };
     if (label === '⇋' || label === '⟲' || label === '⟳') return '<svg viewBox="0 0 24 24" ' + common + '><path d="M5 8h12l-3-3m5 11H7l3 3"/></svg>';
+    if (label === 'BOOST') return '<svg viewBox="0 0 24 24"><path d="m3 7 5 5-5 5M11 7l5 5-5 5M19 7l2 5-2 5" ' + common + '/></svg>';
     return '<svg viewBox="0 0 24 24">' + (paths[label] || '<circle cx="12" cy="12" r="7" ' + common + '/>') + '</svg>';
   }
 
@@ -237,7 +238,7 @@ GAME.touch = (function () {
     // in car: GAS in the corner, BRAKE right next to it (never stacked above)
     btns.gas = mkBtn('GAS', 24, 24, 84, { flag: 'gas', zone: 'primary' });
     btns.brake = mkBtn('BRAKE', 118, 24, 76, { flag: 'brake', zone: 'secondary' });
-    btns.handbrake = mkBtn('⇋', 28, 118, 56, { flag: 'handbrake', zone: 'utility' });
+    btns.handbrake = mkBtn('BOOST', 28, 118, 56, { flag: 'boost', zone: 'utility' });
     btns.exit = mkBtn('EXIT', 104, 112, 56, { flag: 'enter', zone: 'utility' });
     btns.driveby = mkBtn('FIRE', 216, 28, 64, { flag: 'driveByAuto', zone: 'primary' });
     btns.job = mkBtn('JOB', 296, 112, 50, { tapOnly: true, zone: 'utility', press: function () { T.job = true; } });
@@ -437,7 +438,7 @@ GAME.touch = (function () {
   // any interruption — applied to the buttons beside it.
   function releaseButtons() {
     var T = GAME.input.touch;
-    T.gas = T.brake = T.handbrake = T.driveByAuto = T.rollL = T.rollR = false;
+    T.gas = T.brake = T.handbrake = T.boost = T.driveByAuto = T.rollL = T.rollR = false;
     T.fire = T.jump = T.aim = T.run = T.enter = false;
     T.firePressed = T.weaponCycle = T.job = T.retry = T.photo = T.hornHeld = false;
     for (var k in btns) {

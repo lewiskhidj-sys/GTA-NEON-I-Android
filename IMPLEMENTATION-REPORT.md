@@ -135,3 +135,13 @@ The coordinate check passed at 844×390, 1024×390, and 1280×390 landscape widt
 The Phase 2.5 source commit `5ca3977445ea1a4cf5ef505e2f416530c6741f25` was built successfully by GitHub Actions run `50624236144`: https://github.com/lewiskhidj-sys/GTA-NEON-I-Android/actions/runs/50624236144. The workflow passed native `sensorLandscape` configuration, Capacitor preparation, Gradle debug APK compilation, APK verification, and artifact upload.
 
 The downloaded Phase 2.5 `gta-neon-i-debug-apk` artifact is `/home/ubuntu/work/GTA-NEON-I-android-artifacts-phase25/apk/app-debug.apk`, 11,779,624 bytes. It was identified as an Android package and passed ZIP integrity verification.
+
+## Phase 2.6 — release-critical HUD, state, and control corrections
+
+The HUD now derives weapon-row visibility from `GAME.player.inCar`: on-foot FISTS, BASEBALL BAT, and other equipped weapon indicators remain available, while the entire weapon row is hidden inside cars, motorcycles, boats, and other vehicles and restored on exit. The minimap is top-left on touch and desktop, and its new `»` expand button is physically inside the shared minimap container so it remains docked through vehicle transitions and map expansion.
+
+The mission header now has a bounded translucent contrast backing in the top-center area. Mission lifecycle APIs remain responsible for showing and hiding the title, objective, timer, and Lola pager; no permanent dialogue was introduced. Vehicle touch controls now use a dedicated BOOST tile with a double-chevron icon and connect to the existing `boostT` acceleration physics; keyboard Space remains the handbrake/monster-hop path.
+
+The native Android build patcher now also patches the generated Capacitor `MainActivity.java` with immersive sticky fullscreen flags at launch and on window focus, in addition to the existing native `sensorLandscape` manifest configuration. This is a native system-bar implementation rather than a CSS cover. Actual Android system-bar behavior, device installation, emulator behavior, mission transitions, melee attachment, and NPC framing require physical-device or emulator validation and were not available in this sandbox.
+
+Phase 2.6 source checks passed: every `js/*.js` file and `scripts/configure-android.cjs` passed `node --check`, `git diff --check` passed, source-state assertions passed, and vehicle authored rectangles remained non-overlapping at 844×390, 1024×390, and 1280×390. Playwright smoke/regression tests and fresh gameplay screenshots were not run because browser automation is unavailable.

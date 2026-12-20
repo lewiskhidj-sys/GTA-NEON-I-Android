@@ -151,3 +151,11 @@ Phase 2.6 source checks passed: every `js/*.js` file and `scripts/configure-andr
 The Phase 2.6 release-critical commit `38902a6b7bd7eeda964e776e3480d51e0508da32` built successfully in GitHub Actions run `50630284941`: https://github.com/lewiskhidj-sys/GTA-NEON-I-Android/actions/runs/50630284941. The workflow passed native landscape configuration, native immersive patching, Capacitor preparation, Gradle debug APK compilation, APK verification, and artifact upload.
 
 The downloaded Phase 2.6 `gta-neon-i-debug-apk` artifact is `/home/ubuntu/work/GTA-NEON-I-android-artifacts-phase26/apk/app-debug.apk`, 11,790,137 bytes. It was identified as an Android package and passed ZIP integrity verification. Physical system-bar behavior, mission-state transitions, melee presentation, NPC framing, emulator testing, and device testing remain unperformed in this sandbox.
+
+## Phase 2.7 — professional HUD iconography and control artwork
+
+The existing Phase 2.6 touch-control architecture was preserved. The local inline SVG control family in `js/touch.js` was upgraded without moving controls, changing hit areas, changing input flags, changing multi-touch behavior, or adding external dependencies. BRAKE now uses a distinct pedal silhouette, GAS uses an accelerator-pedal silhouette, FIRE uses a combat/action silhouette, JUMP uses a human jumping figure, RUN uses a dynamic running figure, WPN uses a weapon-selection silhouette, RADIO uses a car-radio receiver, ENTER uses a door/entry symbol, and BOOST remains a clear two-chevron acceleration mark. Existing HORN, EXIT, AIM, and contextual control paths remain local SVG artwork.
+
+FIRE artwork is weapon-aware where the existing state is reliable: fists use a clenched-fist silhouette, baseball bat uses a bat silhouette, firearm/drive-by contexts use a firearm silhouette. This update preserves the existing Phase 2.6 control positions, dimensions, visibility rules, callbacks, flags, and vehicle/on-foot state switching.
+
+Verification: `node --check js/touch.js`, `git diff --check`, and Phase 2.7 source assertions passed. Rendered running-game screenshots and physical Android visual review were not available in this sandbox, so they are not claimed.

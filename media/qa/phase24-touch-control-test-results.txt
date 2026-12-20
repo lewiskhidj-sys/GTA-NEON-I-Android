@@ -46,3 +46,10 @@ GTA NEON I — Phase 2.6 release-critical verification
 [PASS] Phase 2.6 APK is 11,790,137 bytes, identified as an Android package, and passed unzip integrity verification.
 [PASS] Native landscape configuration, immersive MainActivity patch, APK verification, and artifact upload passed in the Phase 2.6 workflow.
 [NOT RUN] Physical Android system-bar behavior, emulator/device mission transitions, melee presentation, and NPC framing.
+
+GTA NEON I — Phase 2.7 professional iconography verification
+[PASS] Existing Phase 2.6 control geometry, hit-area sizing, state flags, and touch architecture were preserved in the icon-only source update.
+[PASS] Local inline SVG artwork now provides semantic pedal, combat, jump, run, weapon-selection, radio, entry, horn, exit, aim, and boost pictograms.
+[PASS] FIRE artwork switches reliably between fist, baseball bat, and firearm silhouettes using the existing currentWeapon/in-car state.
+[PASS] js/touch.js passed node --check and git diff --check passed.
+[NOT RUN] Running-game screenshots, browser visual regression, physical Android visual review, emulator testing, and device testing.

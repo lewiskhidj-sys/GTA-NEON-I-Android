@@ -26,25 +26,32 @@ GAME.touch = (function () {
   function controlGlyph(label) {
     var common = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
     var paths = {
-      BRAKE: '<circle cx="12" cy="12" r="8" ' + common + '/><path d="M12 7v5l3 2" ' + common + '/>',
-      GAS: '<path d="M7 20V8m0 0 5-4 5 4v12M4 20h16" ' + common + '/><path d="M10 13h4" ' + common + '/>',
-      FIRE: '<path d="M12 3c2 4-1 5 2 8 1-2 2-2 2-5 3 3 4 6 3 9a7 7 0 0 1-14 0c0-3 2-6 5-8-1 3 0 4 2 4 1-3-1-5 0-8Z" ' + common + '/>',
-      JUMP: '<path d="m5 15 7-7 7 7M12 8v12" ' + common + '/>',
+      BRAKE: '<path d="M7 20V8h10v12M5 20h14M9 12h6M9 15h6" ' + common + '/><path d="M8 8 9 5h6l1 3" ' + common + '/>',
+      GAS: '<path d="M8 20V6h8v14M6 20h12M10 10h4M10 14h4" ' + common + '/><path d="M16 8h2l2 3v6" ' + common + '/>',
+      FIRE: '<path d="M6 13h5v4H6zM11 13l4-3h4v5h-4l-4-2ZM15 10V7h3l2 3" ' + common + '/><path d="M4 17h2M4 14h2" ' + common + '/>',
+      JUMP: '<circle cx="12" cy="5" r="2" ' + common + '/><path d="m12 8-3 5 3 2 3-2m-3 0v6m-3-5-3 3m9-3 3 3" ' + common + '/>',
       AIM: '<circle cx="12" cy="12" r="6" ' + common + '/><path d="M12 3v3m0 12v3M3 12h3m12 0h3" ' + common + '/>',
-      RUN: '<circle cx="14" cy="5" r="2" ' + common + '/><path d="m12 9-3 4 4 2 2 5m-6-7-4 3m7-5 4 2" ' + common + '/>',
+      RUN: '<circle cx="14" cy="5" r="2" ' + common + '/><path d="m12 8-3 5 4 2 3 5m-7-7-4 3m7-5 5 1M9 20H6" ' + common + '/>',
       EXIT: '<path d="M14 5h5v14h-5M11 12h8M14 9l-3 3 3 3" ' + common + '/>',
       HORN: '<path d="M5 14h4l7 4V6l-7 4H5v4Zm11-5 3-2m-3 8 3 2" ' + common + '/>',
-      RADIO: '<rect x="5" y="5" width="14" height="14" rx="2" ' + common + '/><circle cx="12" cy="12" r="3" ' + common + '/><path d="M8 8h.1M16 8h.1" ' + common + '/>',
-      WPN: '<path d="M4 9h16v4H4zM8 13v4m8-4v4M6 7h12" ' + common + '/>',
-      ENTER: '<path d="M5 5v5h10M10 8l5 4-5 4M15 12H5" ' + common + '/>',
+      RADIO: '<rect x="4" y="7" width="16" height="12" rx="2" ' + common + '/><path d="M7 7V5h10l3 2M8 11h8M8 15h4" ' + common + '/><circle cx="16.5" cy="15" r="1.5" ' + common + '/>',
+      WPN: '<path d="m4 8 8 0 3 3h5v3h-6l-3-2H4zM8 14v4m5-4v4M6 6h6" ' + common + '/><path d="m16 8 3-2" ' + common + '/>',
+      ENTER: '<path d="M5 5v5h9M11 8l5 4-5 4M16 12H5M19 5v14" ' + common + '/>',
       JOB: '<rect x="4" y="7" width="16" height="12" rx="2" ' + common + '/><path d="M9 7V5h6v2M4 12h16" ' + common + '/>',
       GUN: '<path d="M4 10h10l3 3-3 2H9v3H6v-3H4zM17 9l3-2" ' + common + '/>',
       RKT: '<path d="M5 15 9 7c3-3 7-3 10-3 0 3 0 7-3 10l-8 4 2-5Z" ' + common + '/><circle cx="15" cy="8" r="1" ' + common + '/>',
       RETRY: '<path d="M5 10a7 7 0 1 1 2 7M5 10V5m0 5h5" ' + common + '/>'
     };
     if (label === '⇋' || label === '⟲' || label === '⟳') return '<svg viewBox="0 0 24 24" ' + common + '><path d="M5 8h12l-3-3m5 11H7l3 3"/></svg>';
-    if (label === 'BOOST') return '<svg viewBox="0 0 24 24"><path d="m3 7 5 5-5 5M11 7l5 5-5 5M19 7l2 5-2 5" ' + common + '/></svg>';
+    if (label === 'BOOST') return '<svg viewBox="0 0 24 24"><path d="m3 7 5 5-5 5M11 7l5 5-5 5" ' + common + '/></svg>';
     return '<svg viewBox="0 0 24 24">' + (paths[label] || '<circle cx="12" cy="12" r="7" ' + common + '/>') + '</svg>';
+  }
+
+  function weaponGlyph(kind) {
+    var common = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+    if (kind === 'bat') return '<svg viewBox="0 0 24 24"><path d="m6 18 10-10M5 19l2-2M16 8l2-2 2 2-2 2M17 5l2-2" ' + common + '/></svg>';
+    if (kind === 'gun') return '<svg viewBox="0 0 24 24"><path d="M3 9h10l3 3-3 2H9v4H6v-4H3zM16 9l4-2M18 12h3" ' + common + '/></svg>';
+    return '<svg viewBox="0 0 24 24"><path d="M8 8 5 11l2 2-2 2 4 4 2-2 2 2 4-4-2-2 2-2-4-3-2 2zM10 10l4 4" ' + common + '/></svg>';
   }
 
   function mkBtn(label, right, bottom, size, opts) {
@@ -423,6 +430,15 @@ GAME.touch = (function () {
   function setDisplay(el, v) { if (el._disp !== v) { el._disp = v; el.style.display = v; } }
   function setText(el, v) { if (el._text !== v) { el._text = v; el.textContent = v; } }
   function setLabel(el, v) { var label = el && el.querySelector('.tlabel'); if (label) setText(label, v); else setText(el, v); }
+  function setGlyph(el, svg) {
+    var icon = el && el.querySelector('.ticon');
+    if (icon && icon._svg !== svg) { icon._svg = svg; icon.innerHTML = svg; }
+  }
+  function updateAttackGlyph(P, inCar) {
+    var weapon = String(P.currentWeapon || 'fist').toLowerCase();
+    var kind = inCar ? 'gun' : (weapon.indexOf('bat') >= 0 ? 'bat' : (weapon === 'fist' ? 'fist' : 'gun'));
+    setGlyph(inCar ? btns.driveby : btns.fire, weaponGlyph(kind));
+  }
   function show(btn, on) { if (btn) setDisplay(btn, on ? 'flex' : 'none'); }
 
   // Every flag the buttons own, let go together.
@@ -490,6 +506,7 @@ GAME.touch = (function () {
     wasPlaying = true;
     show(btns.retry, !!GAME.retryAvailable);
     var inCar = P.inCar;
+    updateAttackGlyph(P, inCar);
 
     // Stepping into or out of any vehicle lets the whole set go. The two sides
     // do not share a control scheme, so nothing held on one has any business

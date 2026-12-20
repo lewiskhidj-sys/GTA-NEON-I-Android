@@ -75,6 +75,7 @@ GAME.lola = (function () {
   // was said either way, so switching tips back on later does not bring a
   // backlog of everything that happened while they were off.
   function first(key) {
+    if (GAME.freeRoam) return false;
     var line = TIPS[key];
     if (!line || !known()) return false;   // (kept for after she has said hello)
     var s = seen();

@@ -2980,6 +2980,7 @@ GAME.missions = (function () {
   }
 
   function resetRuntimeForMode() {
+    introT = 0;
     retry = null;
     if (active) cleanup();
     else {
@@ -3150,7 +3151,7 @@ GAME.missions = (function () {
   // Lola introduces herself a few seconds into a first game, once
   var introT = 0;
   function storyIntro(dt, P) {
-    if (!GAME.started || P.state !== 'alive' || active) return;
+    if (GAME.freeRoam || !GAME.started || P.state !== 'alive' || active) return;
     if (GAME.prefs && GAME.prefs.storyIntro) return;
     // a brand new story starts on the plane in (prologue.js), not here
     if (GAME.prologue && GAME.prologue.pending) return;

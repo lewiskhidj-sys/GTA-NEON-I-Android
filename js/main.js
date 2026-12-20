@@ -248,6 +248,10 @@
       if (GAME.scenes && GAME.scenes.cancel) GAME.scenes.cancel();
       if (GAME.prologue && GAME.prologue.cancel) GAME.prologue.cancel();
       if (GAME.missions && GAME.missions.resetRuntimeForMode) GAME.missions.resetRuntimeForMode();
+      if (GAME.guide && GAME.guide.resetRuntime) GAME.guide.resetRuntime();
+      if (GAME.strangers && GAME.strangers.resetRuntime) GAME.strangers.resetRuntime();
+      if (GAME.heist && GAME.heist.resetRuntime) GAME.heist.resetRuntime();
+      if (GAME.nav && GAME.nav.clear) GAME.nav.clear();
       if (GAME.player && GAME.player.inCar && GAME.exitCar) GAME.exitCar();
       GAME.sceneOpen = false;
       if (GAME.hud && GAME.hud.missionEnd) GAME.hud.missionEnd();
@@ -270,7 +274,7 @@
       GAME.prefs = GAME.prefs || {}; GAME.prefs.lastMode = GAME.mode;
       if (GAME.missions && GAME.missions.refreshMarkers) GAME.missions.refreshMarkers();
       var st = document.getElementById('menu-status');
-      if (st) st.textContent = GAME.freeRoam ? 'FREE ROAM READY — no missions will auto-start.' : 'MISSIONS READY — discover and accept jobs when you choose.';
+      if (st) st.textContent = GAME.freeRoam ? 'FREE ROAM READY — no story missions will auto-start.' : 'STORY READY — discover and accept jobs when you choose.';
       GAME.startGame();
     };
     GAME.titlePress = function () {

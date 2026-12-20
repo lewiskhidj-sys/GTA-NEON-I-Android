@@ -368,6 +368,7 @@ GAME.guide = (function () {
     say(line, 7);
   }
   function offer(o) {
+    if (GAME.freeRoam) return false;
     var pr = prefs();
     if (story()) return firstJob(o);
     if (pr.guide || !fresh() || !GAME.lola || !GAME.lola.offer) return false;
@@ -403,6 +404,7 @@ GAME.guide = (function () {
     if (GAME.track) GAME.track('guide-skipped');
   }
   function begin(quiet) {
+    if (GAME.freeRoam) return false;
     if (step) return;
     saidHeat = saidGo = saidWrongRide = false;
     prefs().guide = 'on';
@@ -453,6 +455,7 @@ GAME.guide = (function () {
 
   // ---------- every tick ----------
   function update(dt) {
+    if (GAME.freeRoam) return;
     // (a save kept in the seconds between the Señora and Lola's hello: she
     // has still to say it, and nothing of hers works until she has — lola.js)
     if (!GAME.freeRoam && callT < 0 && !step && story() && !prefs().guide && GAME.started && !GAME.sceneOpen &&
@@ -591,7 +594,17 @@ GAME.guide = (function () {
     update: update,
     // her menu offers it until it has been seen through once
     canStart: function () {
-      return !step && callT < 0 && prefs().guide !== 'done' && !!GAME.started && !(GAME.missions && GAME.missions.active);
+      return !GAME.freeRoam && !step && callT < 0 && prefs().guide !== 'done' && !!GAME.started && !(GAME.missions && GAME.missions.active);
+    },
+    resetRuntime: function () {
+      if (reachT >= 0) GAME.hud.missionTimer(null);
+      if (ringAt) unroute(ringAt.x, ringAt.z);
+      if (barberAt) unroute(barberAt.x, barberAt.z);
+      clearHud();
+      hideArrow();
+      step = null; car = null; teoCar = null; callT = -1;
+      reachT = -1; backT = -1; ringAt = null; barberAt = null; kerb = null;
+      shopLook = null; xAsk = 0; downOnRun = false;
     },
     // what she would tell you to do right now (her WHAT NEXT answer)
     now: function () {

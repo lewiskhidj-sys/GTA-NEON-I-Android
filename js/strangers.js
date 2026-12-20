@@ -1408,6 +1408,12 @@ GAME.strangers = (function () {
     ask: function (id) { if (!people) setup(); for (var i = 0; i < people.length; i++) if (people[i].def.id === id) { begin(people[i]); return true; } return false; },
     // headless: the favour under way, done (its thanks and its going)
     finish: function (line) { if (job && !job.ending) { win(line || ''); return true; } return false; },
+    resetRuntime: function () {
+      if (job) tidy();
+      if (people) people.forEach(takeIn);
+      people = null; missing = false;
+      leavers.forEach(function (L) { GAME.scene.remove(L.mesh); disposeTree(L.mesh); }); leavers = [];
+    },
     reset: function () {
       if (job) tidy(); if (people) people.forEach(takeIn); people = null; missing = false;
       leavers.forEach(function (L) { GAME.scene.remove(L.mesh); disposeTree(L.mesh); }); leavers = [];

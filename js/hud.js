@@ -150,9 +150,9 @@ GAME.hud = (function () {
         ['03 · THE WORLD OF 1986','The year is 1986: analogue radios, warm street lights, bright signs and fast cars. The city is deliberately stylised, built for atmosphere and readable routes rather than realism.'],
         ['04 · MEET JAYMOH','JAYMOH is the protagonist: a capable newcomer with a talent for driving, improvisation and surviving Costa Rosa’s competing interests. The player decides whether the night becomes business, trouble or a little of both.'],
         ['05 · THE CREATOR','The creator is JAYMOH. This manual identifies the creator by the verified project identity and does not invent a real-world development date. The installment is anchored to Costa Rosa / 1986.'],
-        ['06 · STORY AND PURPOSE','Missions connect JAYMOH to the people who run, protect and exploit the city. The purpose is an expressive browser game: preserve the working 3D systems while making the player’s choices and routes easy to understand.'],
+        ['06 · STORY AND PURPOSE','The Story connects JAYMOH to the people who run, protect and exploit the city. The purpose is an expressive browser game: preserve the working 3D systems while making the player’s choices and routes easy to understand.'],
         ['07 · EXPLORING THE OPEN WORLD','Choose PLAY OPEN WORLD for free exploration. Walk, drive, enter and exit vehicles, visit shops and discover markers at your own pace. Open World does not force the prologue or auto-start a story job.'],
-        ['08 · MISSIONS AND JOBS','Choose MISSIONS to access the existing story and job architecture. Look for markers, approach activities and accept when ready. Rewards, mission progress and voluntary side work use the existing systems.'],
+        ['08 · STORY AND JOBS','Choose STORY to access the existing story and job architecture. Look for markers, approach activities and accept when ready. Rewards, mission progress and voluntary side work use the existing systems.'],
         ['09 · VEHICLES AND DRIVING','Steal or enter a ride with the vehicle action, use the throttle and brake, and watch the vehicle status in the HUD. Cars, motorcycles, boats, aircraft and special vehicles retain their existing handling and interactions.'],
         ['10 · WEAPONS AND INTERACTIONS','The weapon selector shows your current loadout. Aim, fire, switch weapons and interact with people and places through the existing action prompts. Combat is optional until a job or danger makes it part of the night.'],
         ['11 · MONEY AND PROGRESSION','Cash, mission rewards, property, vehicles, weapons, photos and story progress are stored through the existing save architecture. Pause → Game includes export and import for a portable backup.'],
@@ -1550,7 +1550,7 @@ GAME.hud = (function () {
     if (GAME.missions) {
       var nm = GAME.missions.named;
       done = nm.done; total = nm.total;
-      rows.push(['MISSIONS', done + ' / ' + total + (done >= total ? ' ✓' : '')]);
+      rows.push([Sy && Sy.enabled ? 'STORY' : 'JOBS', done + ' / ' + total + (done >= total ? ' ✓' : '')]);
     }
     if (GAME.strangers && GAME.strangers.total) rows.push(['STRANGERS', GAME.strangers.done + ' / ' + GAME.strangers.total]);
     if (GAME.stunts) {

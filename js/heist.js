@@ -535,7 +535,7 @@ GAME.heist = (function () {
     if (!shed && GAME.city && GAME.city.hash) buildShed();
     // she pages once, when the bridges have opened and it is quiet
     // (in the story, Lola's call for it is the story's own: story.js)
-    if (enabled && !nudged && offered() && !prefs().told && !(GAME.story && GAME.story.enabled) && !job && P().state === 'alive' && !(GAME.missions && GAME.missions.active) &&
+    if (!GAME.freeRoam && enabled && !nudged && offered() && !prefs().told && !(GAME.story && GAME.story.enabled) && !job && P().state === 'alive' && !(GAME.missions && GAME.missions.active) &&
         !(GAME.strangers && GAME.strangers.busy) && GAME.police.wanted === 0) {
       nudged = true; prefs().told = true; GAME.save();
       lola('Hey, you — the Señora has something bigger than a ring on a map. Call me — THE BIG SCORE.', 8);
@@ -624,6 +624,7 @@ GAME.heist = (function () {
     bank: bank,
     room: room,
     shed: function () { return shed; },
+    resetRuntime: function () { dropTarp(); if (job) tidy(); nudged = false; },
     // headless: back to before Lola ever asked
     reset: function () { dropTarp(); if (job) tidy(); GAME.prefs = GAME.prefs || {}; GAME.prefs.heist = { step: 0, told: true }; nudged = true; }
   };

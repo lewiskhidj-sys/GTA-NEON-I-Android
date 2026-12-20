@@ -1,6 +1,6 @@
 {
   "appId": "com.gta.neoni.game",
-  "appName": "GTA NEON I",
+  "appName": "GTA: Neon I",
   "webDir": "www",
   "bundledWebRuntime": false,
   "android": {

@@ -229,7 +229,7 @@ GAME.story = (function () {
       !(GAME.onJob && GAME.onJob()) && !!P && P.state === 'alive' && !(GAME.police && GAME.police.wanted > 0) && !(GAME.credits && GAME.credits.active);
   }
   function ringing() { var n = next(); return enabled && isCall(n) && dark() && free() ? n : null; }
-  function me() { return GAME.cast ? GAME.cast.first('you') : 'Danny'; }
+  function me() { return GAME.cast ? GAME.cast.first('you') : 'Jaymoh'; }
   var NIGHT = {
     // after the Neon Tide: the first time anybody called her back
     call1: function () { return [

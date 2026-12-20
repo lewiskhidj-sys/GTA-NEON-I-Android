@@ -353,7 +353,7 @@ GAME.guide = (function () {
     if (GAME.lola && GAME.lola.meet) GAME.lola.meet();   // (and from here on, there is a Lola)
     save();
     if (GAME.track) GAME.track('guide-offered');
-    var me = GAME.cast ? GAME.cast.first('you') : 'Danny';
+    var me = GAME.cast ? GAME.cast.first('you') : 'Jaymoh';
     say('Hi, ' + me + ' — welcome to the family. I\'m Lola. I run the Señora\'s phones from a switchboard on the harbour road: anything she wants from you comes through me, on this pager.', 9);
     say('And she wants you working today. Six bars on the beach need their supplies before the lunch crowd — BEACH RUN. ' +
       (usable(teoCar) ? 'Take Teo\'s car. ' : '') + 'The ring\'s on your map. Don\'t keep her waiting.', 9);
@@ -533,7 +533,7 @@ GAME.guide = (function () {
       if (GAME.police.wanted > 0 && !saidHeat) { saidHeat = true; say('Lose the stars first — nobody starts a job with the heat on you.', 6); }
       if (ringAt && GAME.nav && !GAME.nav.dest && U.dist2(f.x, f.z, ringAt.x, ringAt.z) > 30 * 30) route(ringAt.x, ringAt.z);
       if (walkedOff(ringAt, 550)) {
-        if (held()) { nag('Wrong way, ' + (GAME.cast ? GAME.cast.first('you') : 'Danny') + '. The bars need their supplies — BEACH RUN, the ring on your map. The Señora\'s waiting on those takings.'); route(ringAt.x, ringAt.z); }
+        if (held()) { nag('Wrong way, ' + (GAME.cast ? GAME.cast.first('you') : 'Jaymoh') + '. The bars need their supplies — BEACH RUN, the ring on your map. The Señora\'s waiting on those takings.'); route(ringAt.x, ringAt.z); }
         else leave('Changed your mind? No problem — the job\'s on your map whenever you want it.');
       }
       return;

@@ -368,7 +368,7 @@ GAME.lola = (function () {
   // gets (by the story's act: story.js), until it is plain she looks
   // forward to the call.
   function hello(late) {
-    var S = GAME.story, me = GAME.cast ? GAME.cast.first('you') : 'Danny';
+    var S = GAME.story, me = GAME.cast ? GAME.cast.first('you') : 'Jaymoh';
     // a new shirt or a new cut since she last saw you: she noticed
     var lk = prefs().lolaLook;
     if (lk && !GAME.firstDay()) {

@@ -2,7 +2,7 @@
   "name": "gta-neon-i-android",
   "version": "1.0.0",
   "private": true,
-  "description": "Offline Android wrapper for GTA NEON I",
+  "description": "Offline Android wrapper for GTA: Neon I",
   "scripts": {
     "prepare:web": "node scripts/prepare-web.cjs",
     "android:prepare": "npm run prepare:web && npx cap add android && npx cap sync android",

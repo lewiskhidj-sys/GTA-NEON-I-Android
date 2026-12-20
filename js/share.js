@@ -175,7 +175,7 @@ GAME.share = (function () {
     g.shadowColor = '#ff2f7a'; g.shadowBlur = 18;
     g.fillStyle = '#ffffff';
     g.font = 'italic 900 30px "Segoe UI","Helvetica Neue",Arial,sans-serif';
-    g.fillText('GTA NEON I', 34, H - 26);
+    g.fillText('GTA: Neon I', 34, H - 26);
     g.restore();
     g.textAlign = 'right';
     g.fillStyle = 'rgba(180,220,245,0.92)';
@@ -228,11 +228,11 @@ GAME.share = (function () {
     });
   }
   function send() {
-    var text = current ? current.title + (current.subtitle ? ' — ' + current.subtitle : '') : 'GTA NEON I';
+    var text = current ? current.title + (current.subtitle ? ' — ' + current.subtitle : '') : 'GTA: Neon I';
     toBlob(function (b) {
       var file = null;
       try { file = new File([b], fileName(), { type: 'image/png' }); } catch (e) { }
-      var payload = { title: 'GTA NEON I', text: text, url: 'https://' + shareUrl() };
+      var payload = { title: 'GTA: Neon I', text: text, url: 'https://' + shareUrl() };
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) payload.files = [file];
       navigator.share(payload).then(function () { note(''); GAME.track('result-card-shared'); }).catch(function () { });
     });

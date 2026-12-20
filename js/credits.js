@@ -23,9 +23,9 @@ GAME.credits = (function () {
 
   // what goes up, top to bottom
   function body() {
-    var you = full('you', 'Danny Byrne');
+    var you = full('you', 'Jaymoh');
     var rows = [
-      ['logo', 'GTA NEON I'],
+      ['logo', 'GTA: Neon I'],
       ['sub', 'COSTA ROSA · 1986'],
       ['gap'],
       ['big', 'THE END'],

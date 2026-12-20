@@ -2578,6 +2578,9 @@ GAME.missions = (function () {
   }
   function start(def, briefed, isReplay) {
     var P = GAME.player;
+    // A destination from Open World or an earlier objective must not coexist
+    // with the route for the newly active mission.
+    if (GAME.nav && GAME.nav.clear) GAME.nav.clear();
     GAME.track('mission-started-' + def.type);
     // the story's own funnel: each step started (story.js counts it passed),
     // and a replay of one, apart

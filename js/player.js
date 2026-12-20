@@ -195,7 +195,7 @@ GAME.importSave = function (text) {
     // v1 wrapped a single save object; a bare save object is also accepted
     var s = o && o.game === 'neon-mayhem' ? o.save : o;
     if (!s || typeof s !== 'object' || (s.cash === undefined && !s.prefs && !s.bests)) {
-      return { ok: false, why: 'That file is not a GTA NEON I save.' };
+      return { ok: false, why: 'That file is not a GTA: Neon I save.' };
     }
     localStorage.setItem('neonMayhemSave', JSON.stringify(s));
     return { ok: true };

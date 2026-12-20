@@ -62,7 +62,7 @@ GAME.cast = (function () {
     // (The papers never get it: herald.js.) Change it here and everybody
     // who says it says the new one.
     you: {
-      name: 'DANNY', first: 'Danny', full: 'Danny Byrne', color: '#5ff0ff',
+      name: 'JAYMOH', first: 'Jaymoh', full: 'Jaymoh', color: '#5ff0ff',
       face: { bg: ['#38e8ff', '#2a1460'], sun: '#ff8a3d', rim: '#9ff6ff', skin: '#e2b48e', hair: 'short', hairCol: '#4a2c18',
         eyes: 'plain', eyeCol: '#3a5a7a', brows: 'flat', outfit: 'crockett', col: '#f4f4f8', col2: '#4fd6c8', extras: ['stubble'] },
       voice: { base: 168, wave: 'square', cps: 38, spread: 6, formant: 1100, q: 1.8 }

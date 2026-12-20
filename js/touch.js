@@ -71,10 +71,14 @@ GAME.touch = (function () {
     layer.appendChild(b);
     opts = opts || {};
     var T = GAME.input.touch;
+    var activeTouches = Object.create(null), primaryId = null;
     var startX = 0, startY = 0, moved = false, pressFired = false;
     b.addEventListener('touchstart', function (e) {
       e.preventDefault(); e.stopPropagation();
       var p = e.changedTouches[0];
+      if (!p || activeTouches[p.identifier]) return;
+      activeTouches[p.identifier] = true;
+      if (primaryId === null) primaryId = p.identifier;
       startX = p.clientX; startY = p.clientY; moved = false; pressFired = false;
       b.classList.add('held');
       // a virtual button has no travel and no click of its own, so without
@@ -92,14 +96,23 @@ GAME.touch = (function () {
     }, { passive: false });
     b.addEventListener('touchmove', function (e) {
       var p = e.changedTouches[0];
+      if (!p || p.identifier !== primaryId) return;
       if (Math.hypot(p.clientX - startX, p.clientY - startY) > 10) moved = true;
     }, { passive: true });
     var release = function (e) {
       e.preventDefault(); e.stopPropagation();
-      if (e.type === 'touchend' && opts.tapOnly && !moved && opts.press && !pressFired) { opts.press(); pressFired = true; }
-      b.classList.remove('held');
-      if (opts.flag && !opts.toggle) T[opts.flag] = false;
-      if (opts.release) opts.release();
+      for (var i = 0; i < e.changedTouches.length; i++) {
+        var p = e.changedTouches[i];
+        if (!activeTouches[p.identifier]) continue;
+        delete activeTouches[p.identifier];
+        if (e.type === 'touchend' && p.identifier === primaryId && opts.tapOnly && !moved && opts.press && !pressFired) { opts.press(); pressFired = true; }
+      }
+      if (!Object.keys(activeTouches).length) {
+        primaryId = null;
+        b.classList.remove('held');
+        if (opts.flag && !opts.toggle) T[opts.flag] = false;
+        if (opts.release) opts.release();
+      }
     };
     b.addEventListener('touchend', release, { passive: false });
     // touchcancel fires instead of touchend on an OS interruption (call, shade,
@@ -238,7 +251,7 @@ GAME.touch = (function () {
     btns.jump = mkBtn('JUMP', 114, 24, 70, { flag: 'jump', zone: 'secondary' });
     btns.aim = mkBtn('AIM', 24, 112, 60, { flag: 'aim', zone: 'utility', toggle: true });
     btns.enter = mkBtn('ENTER', 104, 112, 56, { flag: 'enter', zone: 'utility' });
-    btns.run = mkBtn('RUN', 200, 24, 54, { flag: 'run', zone: 'secondary', toggle: true });
+    btns.run = mkBtn('RUN', 200, 24, 54, { flag: 'run', zone: 'secondary', hold: true });
     // a tap steps to the next weapon; held, it is the weapon wheel (arsenal.js)
     btns.wpn = mkBtn('WPN', 260, 24, 50, { flag: 'wpnHeld', zone: 'utility', press: function () { T.wpnTap = true; } });
     footBtns.push(btns.fire, btns.jump, btns.aim, btns.enter, btns.run, btns.wpn);

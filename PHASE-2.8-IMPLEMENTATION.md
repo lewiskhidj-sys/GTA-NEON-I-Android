@@ -49,3 +49,19 @@ The Open World intro callback now marks `prefs.openWorldIntro` immediately, queu
 ### Verification
 
 All project JavaScript files passed `node --check`; `git diff --check` passed. Focused Phase 2.8.3 source assertions passed 11/11, covering boot readiness ordering, title/start guards, loading-state touch behavior, deferred one-time intro saving, one-shot scene completion, skip routing, and absence of city rebuild/asset reload in the skip path. No Playwright, Chromium, or other dependencies were installed. No emulator or physical-device test was performed; device-level behavior remains unverified, and Android verification is limited to the existing Actions APK workflow and artifact inspection.
+
+## Phase 2.8.4 hotfix
+
+### Root causes
+
+The loading label and `GAME.bootReady` guard did not cover the full pointer lifecycle: a touch or pointer begun during the first splash could remain in the event stream and reach the second-splash click/touch path after readiness. The RUN control was implemented as a button-local toggle and did not own a touch identifier, while the movement stick had separate touch ownership. Navigation was a single global destination, so a manual Open World/guide/Lola destination could coexist with a newly active mission route unless it was explicitly cleared at the objective boundary.
+
+### Focused implementation
+
+`main.js` now tracks active splash pointers in a transition state machine. Readiness arms the second splash only when no earlier pointer remains active; click activation requires a fresh post-ready pointer, while keyboard activation remains available once armed. The direct title `touchend` starter was removed from `hud.js`, preventing a loading touch from replaying into the next screen. `hud.js` exposes navigation mode ownership and resets the destination when mode ownership changes; `main.js` resets it at mode selection; and `missions.js` clears stale manual destinations when a mission objective becomes active. Existing mission progress, route-point rendering, and save data remain intact.
+
+`touch.js` now tracks each button’s active touch identifiers and releases only its own pointers. RUN is a held control rather than a latch, so it independently sets sprint while held, releases cleanly, and does not affect joystick direction. `cast.js` and narrative fallbacks now identify the protagonist as Jaymoh. Player-facing title strings and the Capacitor display name use `GTA: Neon I`; package ID `com.gta.neoni.game` and compatibility save key `neonMayhemSave` are unchanged.
+
+### Verification
+
+All JavaScript files passed `node --check`; `git diff --check` passed; and `test/phase284-hotfix.js` passed. The harness checks the splash transition barrier, repeated mode transitions with exactly one Story navigation target, independent RUN touch ownership, Jaymoh branding, official title branding, package ID preservation, and save-key compatibility. No Playwright, Chromium, or unnecessary dependencies were installed. No emulator or physical-device test was performed; Android verification is limited to the existing GitHub Actions APK workflow and artifact inspection.

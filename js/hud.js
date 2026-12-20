@@ -64,10 +64,9 @@ GAME.hud = (function () {
     // (the prompt is on the title screen: its click is the screen's click,
     // once — main.js titlePress, which a first press may spend on the music)
     el['press-enter'].addEventListener('click', function (e) { e.stopPropagation(); GAME.titlePress(true); });
-    // preventDefault matters: without it the browser follows the touch with a
-    // synthetic mousedown ~300ms later — by then the title is hidden, the
-    // click lands on the canvas, and the game opened with a punch or a shot
-    el['press-enter'].addEventListener('touchend', function (e) { e.preventDefault(); e.stopPropagation(); GAME.titlePress(true); });
+    // Touch activation is handled by the pointer lifecycle in main.js. A
+    // direct touchend here could turn a finger begun on the loading splash
+    // into a valid second-splash press.
     // Main menu: these buttons only call existing engine APIs; the world, HUD,
     // touch layer and vehicle systems remain unchanged.
     function menuPanel(id) {
@@ -145,7 +144,7 @@ GAME.hud = (function () {
     (function () {
       var page = $('about-screen'); if (!page) return;
       var chapters = [
-        ['01 · WELCOME TO GTA NEON I','Welcome to Costa Rosa / 1986. GTA NEON I is a fan-made browser open-world experience: a neon city, a living road network, and a night that belongs to the player. It is not affiliated with Rockstar Games or Take-Two Interactive.'],
+        ['01 · WELCOME TO GTA: Neon I','Welcome to Costa Rosa / 1986. GTA: Neon I is a fan-made browser open-world experience: a neon city, a living road network, and a night that belongs to the player. It is not affiliated with Rockstar Games or Take-Two Interactive.'],
         ['02 · THE HISTORY OF COSTA ROSA','Costa Rosa grew from a port, a strip of beach bars and the old Centro Alto streets. Its fortunes move through the harbour, the casino, the airport and the bridges. Every district has a different rhythm.'],
         ['03 · THE WORLD OF 1986','The year is 1986: analogue radios, warm street lights, bright signs and fast cars. The city is deliberately stylised, built for atmosphere and readable routes rather than realism.'],
         ['04 · MEET JAYMOH','JAYMOH is the protagonist: a capable newcomer with a talent for driving, improvisation and surviving Costa Rosa’s competing interests. The player decides whether the night becomes business, trouble or a little of both.'],
@@ -161,7 +160,7 @@ GAME.hud = (function () {
         ['14 · DESKTOP CONTROLS','WASD moves or drives, the mouse looks, LMB fires, RMB aims, Space jumps or handbrakes, F enters/exits, C takes a photo, P opens the map, M toggles sound and Esc pauses. Open CONTROLS from Settings to rebind supported actions.'],
         ['15 · SETTINGS AND CUSTOMIZATION','Sound, music, sound effects, graphics quality, CRT effects, screen shake, fullscreen, bindings, mobile positioning, rumble, Lola’s tips, city activity, time and weather all use the same preferences from Home Settings and the pause menu.'],
         ['16 · TIPS FOR NEW PLAYERS','Start in Open World if you want to learn the city. Follow the map, save often, use Lola when you need a hint, and remember that not every marker is compulsory. A quiet drive is a valid night.'],
-        ['17 · FUTURE INSTALLMENTS','GTA NEON I is the first installment in the Costa Rosa line. Future installments may expand the series, but this build only claims the features implemented in the current project.']
+        ['17 · FUTURE INSTALLMENTS','GTA: Neon I is the first installment in the Costa Rosa line. Future installments may expand the series, but this build only claims the features implemented in the current project.']
       ];
       var idx=0, toc=$('manual-toc');
       chapters.forEach(function(c,i){ var b=document.createElement('button'); b.className='manual-link'; b.textContent=c[0]; tapOnly(b,function(){idx=i; render();}); toc.appendChild(b); });
@@ -466,7 +465,7 @@ GAME.hud = (function () {
     });
     function confirmExitGame() {
       dialog({
-        title: 'EXIT GTA NEON I?',
+        title: 'EXIT GTA: Neon I?',
         body: 'Are you sure you want to leave the game?\nYour progress will be saved first.',
         ok: 'EXIT GAME', danger: true,
         onOk: function () {
@@ -2037,7 +2036,7 @@ GAME.hud = (function () {
 
 // destination routing along the road graph
 GAME.nav = (function () {
-  var dest = null, path = [], recompT = 0;
+  var dest = null, path = [], recompT = 0, owner = null;
 
   // Dijkstra over edge length along the road-node graph; [{x,z}...] start->goal.
   // Hop-count BFS minimized the wrong thing once the island joined: its lane
@@ -2149,13 +2148,19 @@ GAME.nav = (function () {
   return {
     get dest() { return dest; },
     get path() { return path; },
+    get owner() { return owner; },
     roadPath: roadPath,
+    setMode: function (mode) {
+      owner = mode || null;
+      dest = null; path = []; recompT = 0;
+    },
     setDest: function (x, z) {
       dest = { x: x, z: z };
+      owner = GAME.freeRoam ? 'open-world' : 'story';
       computePath();
       GAME.hud.message('Destination set — follow the route.', 2);
     },
-    clear: function () { dest = null; path = []; },
+    clear: function () { dest = null; path = []; recompT = 0; },
     update: function (dt) {
       if (!dest) return;
       recompT -= dt;

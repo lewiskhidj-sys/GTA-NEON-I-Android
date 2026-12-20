@@ -199,7 +199,7 @@ GAME.prologue = (function () {
     return { x: x1 + rx, y: 1.2, z: A.cz, h: Math.PI / 2, pitch: -0.12 * Math.max(0, 1 - r / 1.2), roll: 0, v: v };
   }
   // the player's name, as he gives it and as they say it (cast.js)
-  function me(full) { var C = GAME.cast; return C ? (full ? C.full('you') : C.first('you')) : (full ? 'Danny Byrne' : 'Danny'); }
+  function me(full) { var C = GAME.cast; return C ? (full ? C.full('you') : C.first('you')) : (full ? 'Jaymoh' : 'Jaymoh'); }
   // (you and Teo are still on the plane: nobody stands by his car yet)
   function offStage() {
     if (teo && !teo.gone) teo.mesh.visible = false;

@@ -1,6 +1,28 @@
 (function () {
   var renderer, accumulator = 0, lastT = 0;
   GAME.bootReady = false;
+  GAME.splashInput = (function () {
+    var active = Object.create(null), armed = false, fresh = false;
+    function count() { return Object.keys(active).length; }
+    function down(e) {
+      active[e.pointerId] = true;
+      if (GAME.bootReady && armed) fresh = true;
+      else fresh = false;
+    }
+    function up(e) {
+      delete active[e.pointerId];
+      if (GAME.bootReady && count() === 0) armed = true;
+    }
+    window.addEventListener('pointerdown', down, true);
+    window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', up, true);
+    return {
+      ready: function () { armed = count() === 0; },
+      acceptsClick: function () { var ok = fresh && armed; fresh = false; return ok; },
+      acceptsKeyboard: function () { return armed && count() === 0; },
+      isArmed: function () { return armed; }
+    };
+  })();
   var navHandling = false;
   function navUrl() { return location.href.split('#')[0]; }
   function navReplace(kind, section) { try { history.replaceState({ neon: kind, section: section || 'main' }, '', navUrl()); } catch (e) {} }
@@ -148,6 +170,7 @@
     // only now can a press do anything: the title stops saying LOADING
     GAME.hud.titleReady();
     GAME.bootReady = true;
+    GAME.splashInput.ready();
 
     window.addEventListener('resize', function () {
       camera.aspect = window.innerWidth / window.innerHeight;
@@ -273,19 +296,21 @@
       if (GAME.started) return;
       GAME.mode = mode === 'missions' ? 'missions' : 'free';
       GAME.freeRoam = GAME.mode === 'free';
+      if (GAME.nav && GAME.nav.setMode) GAME.nav.setMode(GAME.freeRoam ? 'open-world' : 'story');
       GAME.prefs = GAME.prefs || {}; GAME.prefs.lastMode = GAME.mode;
       if (GAME.missions && GAME.missions.refreshMarkers) GAME.missions.refreshMarkers();
       var st = document.getElementById('menu-status');
       if (st) st.textContent = GAME.freeRoam ? 'FREE ROAM READY — no story missions will auto-start.' : 'STORY READY — discover and accept jobs when you choose.';
       GAME.startGame();
     };
-    GAME.titlePress = function () {
+    GAME.titlePress = function (fromPointer) {
       if (!GAME.bootReady || GAME.started) return;
+      if (fromPointer ? !GAME.splashInput.acceptsClick() : !GAME.splashInput.acceptsKeyboard()) return;
       titleSound();
       GAME.showMainMenu();
     };
     function titleGesture() {
-      if (!GAME.bootReady || GAME.started) return;
+      if (!GAME.bootReady || GAME.started || !GAME.splashInput.isArmed()) return;
       titleSound();
     }
     window.addEventListener('pointerdown', titleGesture);

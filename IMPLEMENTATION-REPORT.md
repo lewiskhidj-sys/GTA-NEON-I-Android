@@ -145,3 +145,9 @@ The mission header now has a bounded translucent contrast backing in the top-cen
 The native Android build patcher now also patches the generated Capacitor `MainActivity.java` with immersive sticky fullscreen flags at launch and on window focus, in addition to the existing native `sensorLandscape` manifest configuration. This is a native system-bar implementation rather than a CSS cover. Actual Android system-bar behavior, device installation, emulator behavior, mission transitions, melee attachment, and NPC framing require physical-device or emulator validation and were not available in this sandbox.
 
 Phase 2.6 source checks passed: every `js/*.js` file and `scripts/configure-android.cjs` passed `node --check`, `git diff --check` passed, source-state assertions passed, and vehicle authored rectangles remained non-overlapping at 844×390, 1024×390, and 1280×390. Playwright smoke/regression tests and fresh gameplay screenshots were not run because browser automation is unavailable.
+
+## Phase 2.6 Android build result
+
+The Phase 2.6 release-critical commit `38902a6b7bd7eeda964e776e3480d51e0508da32` built successfully in GitHub Actions run `50630284941`: https://github.com/lewiskhidj-sys/GTA-NEON-I-Android/actions/runs/50630284941. The workflow passed native landscape configuration, native immersive patching, Capacitor preparation, Gradle debug APK compilation, APK verification, and artifact upload.
+
+The downloaded Phase 2.6 `gta-neon-i-debug-apk` artifact is `/home/ubuntu/work/GTA-NEON-I-android-artifacts-phase26/apk/app-debug.apk`, 11,790,137 bytes. It was identified as an Android package and passed ZIP integrity verification. Physical system-bar behavior, mission-state transitions, melee presentation, NPC framing, emulator testing, and device testing remain unperformed in this sandbox.

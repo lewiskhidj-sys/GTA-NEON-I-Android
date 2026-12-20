@@ -1,0 +1,11 @@
+GTA NEON I — native Android landscape orientation verification
+Date: 2026-12-20
+
+[PASS] All JavaScript and CommonJS build scripts passed node --check.
+[PASS] Manifest patcher found a generated-style Capacitor MainActivity.
+[PASS] Manifest patcher wrote android:screenOrientation="sensorLandscape".
+[PASS] Manifest patcher wrote android:resizeableActivity="true".
+[PASS] GitHub Actions now runs the patch before Capacitor sync and Gradle build.
+[PASS] APK verifier now rejects a build whose manifest is not sensorLandscape.
+
+[PENDING] Final APK build, artifact inspection, emulator launch, both landscape directions, Home, Settings, pause, gameplay, and airplane-mode testing will be performed by GitHub Actions/device validation after this commit is pushed.

@@ -1,3 +1,8 @@
+# Phase 2.8 implementation
+
+Phase 2.8 keeps the Phase 2.7 Three.js r128/Capacitor architecture and adds additive preference migration, persistent Open World entry, continuous Story mode, shared marker eligibility, safe runtime cleanup, once-only Story reward claims, and a reusable Costa Rosa 3D opening scene.
+
+The existing airplane prologue remains the Story-mode introduction. Open World has its own first-entry cinematic, saved in `prefs.openWorldIntro`, with immediate scene skip and safe cancellation on exit. Browser automation was not installed or retried; validation is limited to source checks and Android packaging.
 
 ## Phase 2.8.1 hotfix
 
@@ -14,3 +19,17 @@ Player-facing Story-mode naming now uses `STORY` in the main menu, mode status, 
 ### Verification
 
 All project JavaScript files passed `node --check`. `git diff --check` passed. Focused source assertions passed (13/13), covering Open World blocking of Story intro, guide, Lola tips, and heist nudges; centralized guide/stranger/heist/navigation cleanup; and Story label consistency. No Playwright/browser dependencies were installed or investigated. No emulator or physical-device test was performed in this environment; Android verification is limited to the existing Actions APK workflow and artifact inspection after the hotfix build.
+
+## Phase 2.8.2 hotfix
+
+### Root cause
+
+`player.js` stored one global `health` and `armor` pair in `neonMayhemSave`. Mode selection changed gameplay mode but did not snapshot or restore condition, so damage, healing, armor pickups, purchases, rest, and respawn all affected the shared values.
+
+### Focused implementation
+
+`player.js` now stores `prefs.modeConditions.openWorld` and `prefs.modeConditions.story` inside the existing save structure. Old saves migrate their existing root `health` and `armor` values into both mode slots, preserving progress and avoiding a reset. The selected mode restores its condition before gameplay starts; the normal `GAME.save()` path snapshots only the active mode while retaining root health/armor for compatibility. Damage, respawn, health/armor pickups, bar healing, hardware armor/medkit purchases, and safehouse rest save the active mode through the existing save system. Cash, weapons, loadout, world state, Story progression, checkpoints, rewards, and intro flags remain shared and unchanged.
+
+### Verification
+
+All project JavaScript files passed `node --check`; `git diff --check` passed. Phase 2.8.2 focused source assertions passed 13/13. A lightweight Node harness passed legacy migration and mode-isolation checks: an old `health:72, armor:18` save initialized both slots, Open World changes persisted as `41/3`, Story changes persisted as `96/44`, and restoring each mode returned only that mode’s values. No Playwright/browser infrastructure was installed or modified. No emulator or physical-device testing was performed; Android verification will be reported only from the Actions build and artifact inspection.

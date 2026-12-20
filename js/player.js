@@ -80,6 +80,21 @@ function loadSave() {
     // whole loadout with its ammo (fists are a birthright, not cargo)
     if (typeof s.health === 'number') P.health = U.clamp(s.health, 1, 100);
     if (typeof s.armor === 'number') P.armor = U.clamp(s.armor, 0, 100);
+    // Phase 2.8.2: keep condition in the existing preferences object so old
+    // saves remain valid and cash, weapons, progression and rewards stay shared.
+    var legacyHealth = typeof s.health === 'number' ? U.clamp(s.health, 1, 100) : P.health;
+    var legacyArmor = typeof s.armor === 'number' ? U.clamp(s.armor, 0, 100) : P.armor;
+    var mc = GAME.prefs.modeConditions;
+    if (!mc || typeof mc !== 'object') mc = GAME.prefs.modeConditions = {};
+    ['openWorld', 'story'].forEach(function (key) {
+      var c = mc[key];
+      if (!c || typeof c !== 'object') c = mc[key] = {};
+      if (typeof c.health !== 'number') c.health = legacyHealth;
+      if (typeof c.armor !== 'number') c.armor = legacyArmor;
+      c.health = U.clamp(c.health, 1, 100);
+      c.armor = U.clamp(c.armor, 0, 100);
+    });
+    GAME.prefs.profileVersion = Math.max(Number(GAME.prefs.profileVersion) || 0, 2.82);
     if (s.loadout) {
       for (var w in s.loadout) {
         if (typeof s.loadout[w] === 'number') P.weapons[w] = { have: true, ammo: s.loadout[w] };
@@ -94,6 +109,26 @@ function loadSave() {
     if (GAME.isla) GAME.isla.syncUnlock();
   } catch (e) { GAME.bests = {}; GAME.prefs = {}; }
 }
+
+function conditionModeKey() { return GAME.freeRoam ? 'openWorld' : 'story'; }
+function modeCondition() {
+  var p = GAME.prefs = GAME.prefs || {}, mc = p.modeConditions = p.modeConditions || {};
+  var key = conditionModeKey(), c = mc[key] = mc[key] || {};
+  if (typeof c.health !== 'number') c.health = 100;
+  if (typeof c.armor !== 'number') c.armor = 0;
+  c.health = U.clamp(c.health, 1, 100);
+  c.armor = U.clamp(c.armor, 0, 100);
+  return c;
+}
+GAME.restoreModeCondition = function () {
+  var c = modeCondition(), P = GAME.player;
+  P.health = c.health; P.armor = c.armor;
+};
+GAME.snapshotModeCondition = function () {
+  var c = modeCondition(), P = GAME.player;
+  c.health = U.clamp(Number(P.health) || 1, 1, 100);
+  c.armor = U.clamp(Number(P.armor) || 0, 0, 100);
+};
 // What you always have: fists, and a bat in the melee slot — that slot sat
 // empty on the wheel until you found or bought a blade. A hospital or cell
 // visit takes your gear and leaves you this. A knife, katana or chainsaw
@@ -105,6 +140,7 @@ GAME.player.weapons = GAME.starterKit();
 GAME.save = function () {
   try {
     var P = GAME.player;
+    GAME.snapshotModeCondition();
     // the loadout, minus fists (Infinity has no JSON form and needs none)
     var loadout = {};
     for (var w in P.weapons) {
@@ -186,6 +222,7 @@ GAME.playerDamage = function (amt, cause, fromX, fromZ) {
     P.health = 0;
     GAME.playerWasted(cause);
   }
+  GAME.save();
 };
 
 // silence every looping voice — the player update stops running once you're
@@ -347,6 +384,7 @@ function respawnAfterScreen() {
     // attribution the previous life left smouldering in the world.
     GAME.world.cars.forEach(function (wc) { wc.byPlayer = false; });
     P.state = 'alive';
+    GAME.save();
     // the first time back on your feet, what it cost and how to do better
     if (GAME.lola && !GAME.lola.first(kind === 'busted' ? 'busted' : 'wasted') && GAME.lola.worry) GAME.lola.worry(kind === 'busted' ? 'busted' : 'wasted');
   });

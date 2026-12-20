@@ -555,6 +555,7 @@
     if (GAME.timeMode === 'auto') GAME.dayPhase = 0.63;
     GAME.hud.hideTitle();
     GAME.prefs = GAME.prefs || {};
+    if (GAME.restoreModeCondition) GAME.restoreModeCondition();
     if (GAME.freeRoam && !GAME.prefs.openWorldIntro && GAME.scenes && GAME.scenes.play) {
       var intro = { id: 'costa-rosa-intro', shots: [
         { set: null, delay: 0.4, minT: 3.0, view: function (t) {

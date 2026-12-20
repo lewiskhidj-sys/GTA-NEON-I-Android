@@ -799,6 +799,7 @@ GAME.combat = (function () {
       else giveWeapon(p.type, PICKUP_AMMO[p.type] || 10);
       GAME.audio.pickup();
       GAME.haptics.pickup();
+      if (p.type === 'health' || p.type === 'armor') GAME.save();
       GAME.hud.message(label, 1.2);
       // Off the street means off the street: a fixed pickup stays gone for a
       // full in-game day (one whole day/night cycle). The old 45 seconds made

@@ -377,6 +377,7 @@ GAME.shops = (function () {
     note(!d || d.after === 0 ? (id === 'special' ? 'The bartender winks.' : 'Cheers.')
       : d.after < 0.5 ? 'You feel that one.' : d.after < 1 ? 'The room has started to swim.'
         : 'The bar is spinning, and everything is neon.');
+    GAME.save();
     GAME.track('bar-drink');
   }
 
@@ -391,6 +392,7 @@ GAME.shops = (function () {
       note('Bagged, no questions asked.');
     }
     GAME.combat.refreshWeaponHud();
+    if (id === 'armor' || id === 'medkit') GAME.save();
   }
   function buyDress(id, fromWardrobe) {
     var o = outfit(), c = closet(), shirt = id.indexOf('shirt_') === 0, piece = id.slice(6);
@@ -448,6 +450,7 @@ GAME.shops = (function () {
           : 'Eight hours later. Rested, forgotten by the law, good as new.')
           + (unpinned ? ' The sky is back on the clock.' : ''), 5);
         GAME.track('safehouse-rest');
+        GAME.save();
       });
       return;
     }

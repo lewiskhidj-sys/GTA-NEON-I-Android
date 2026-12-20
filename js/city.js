@@ -772,6 +772,7 @@ GAME.city = (function () {
       ground: new GeoBatch(),
       marks: new GeoBatch(),
       roadDetail: new GeoBatch(),
+      arch: new GeoBatch(),
       downtown: new GeoBatch(),
       generic: new GeoBatch(),
       // The ordinary blocks draw from their own batches so they can have a
@@ -909,6 +910,7 @@ GAME.city = (function () {
     addMesh(batches.ground, sharedVertexLambert());
     addMesh(asphalt, new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x232e42 }));
     city.roadDetailMesh = addMesh(batches.roadDetail, sharedVertexLambert());
+    city.archDetailMesh = addMesh(batches.arch, sharedVertexLambert());
     // road paint always wins its tie against the asphalt beneath it — a
     // depth-only nudge toward the camera, so no altitude can blur the two
     addMesh(batches.marks, new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
@@ -1093,6 +1095,33 @@ GAME.city = (function () {
     }
   }
 
+  // Architectural dressing is deliberately visual-only: the existing solid
+  // registrations below each building remain the gameplay truth. These small
+  // modules share one batch so projecting bands, parapets, balconies and roof
+  // equipment add facade depth without creating one mesh per building.
+  function addArchitecturalDetail(batch, x, z, w, dep, h, style, col) {
+    var trim = col || (style === 'coastal' ? 0xf2d9c4 : style === 'harbor' ? 0x6c665f : 0x6d7895);
+    if (style === 'downtown') {
+      batch.addBox(x, h * 0.42, z - dep / 2 - 0.11, w + 0.35, 0.16, 0.18, 0, trim, 0);
+      batch.addBox(x, h * 0.72, z + dep / 2 + 0.11, w + 0.35, 0.16, 0.18, 0, trim, 0);
+      batch.addBox(x - w / 2 - 0.1, h * 0.58, z, 0.18, h * 0.24, dep * 0.58, 0, trim, 0);
+      batch.addBox(x, h + 0.38, z, w * 0.72, 0.22, dep * 0.72, 0, trim, 0);
+      batch.addBox(x + w * 0.22, h + 1.0, z - dep * 0.12, 0.35, 1.6, 0.35, 0, 0x3b4868, 0);
+    } else if (style === 'coastal') {
+      batch.addBox(x, h * 0.55, z - dep / 2 - 0.13, w * 0.82, 0.18, 0.26, 0, trim, 0);
+      batch.addBox(x - w * 0.22, h * 0.36, z - dep / 2 - 0.2, w * 0.32, 0.12, 0.32, 0, 0xffd7a8, 0);
+      batch.addBox(x, h + 0.28, z, w + 0.4, 0.22, dep + 0.4, 0, trim, 0);
+    } else if (style === 'harbor') {
+      batch.addBox(x, h + 0.2, z, w + 0.5, 0.3, dep + 0.5, 0, trim, 0);
+      batch.addBox(x - w * 0.25, h + 1.15, z + dep * 0.12, 2.2, 1.7, 1.3, 0, 0x5c6970, 0);
+      batch.addBox(x + w * 0.2, h + 0.58, z - dep * 0.28, w * 0.28, 0.12, 0.12, 0, 0xd0a85a, 0);
+    } else {
+      batch.addBox(x, h + 0.18, z, w + 0.36, 0.22, dep + 0.36, 0, trim, 0);
+      batch.addBox(x - w * 0.22, h * 0.48, z - dep / 2 - 0.14, w * 0.3, 0.12, 0.2, 0, 0xd6a38c, 0);
+      batch.addBox(x + w * 0.22, h * 0.68, z - dep / 2 - 0.14, w * 0.3, 0.12, 0.2, 0, 0xc5d8cf, 0);
+    }
+  }
+
   // true if the footprint would sit on a driving lane of any road
   function overlapsRoad(minX, maxX, minZ, maxZ) {
     var m = ROAD_HALF + 1.5;
@@ -1208,6 +1237,7 @@ GAME.city = (function () {
       var h = U.randRange(rng, 32, 88) * (1 - U.dist(cx, cz, -100, -100) / 900);
       var x = cx + lx * 19, z = cz + lz * 19;
       if (tryBuilding(batches.blkDowntown, x, z, w, dep, h, facadeShade('downtown', shades, x, z), 32)) {
+        addArchitecturalDetail(batches.arch, x, z, w, dep, h, 'downtown', 0x67748f);
         batches.blkDowntown.addBox(x, 1.5, z, w + 4, 3, dep + 4, 0, 0x3a3448, 0);
         if (rng() < 0.28) {
           var slot = U.randInt(rng, 0, 17);
@@ -1232,6 +1262,7 @@ GAME.city = (function () {
       z = U.clamp(z, cz - 38 + dep / 2, cz + 38 - dep / 2);
       var col = facadeShade('strip', pastel, x, z);
       if (tryBuilding(batches.blkStrip, x, z, w, dep, h, col, 24)) {
+        addArchitecturalDetail(batches.arch, x, z, w, dep, h, 'coastal', 0xf0d0bc);
         // stepped art-deco top
         batches.blkStrip.addBox(x, h + 1.5, z, w * 0.6, 3, dep * 0.6, 0, col, 0);
         batches.blkStrip.addBox(x, h + 3.7, z, w * 0.3, 1.6, dep * 0.3, 0, 0xfff0f8, 0);
@@ -1262,6 +1293,7 @@ GAME.city = (function () {
       var col = facadeShade('strip', pastel, x, z, irng);
       batches.blkStrip.addBox(x, h / 2, z, w, h, dep, 0, col, 24, true);
       addSolid(x, z, w, dep, h);
+      addArchitecturalDetail(batches.arch, x, z, w, dep, h, 'coastal', 0xf0d0bc);
       batches.blkStrip.addBox(x, h + 1.5, z, w * 0.6, 3, dep * 0.6, 0, col, 0);
       batches.blkStrip.addBox(x, h + 3.7, z, w * 0.3, 1.6, dep * 0.3, 0, 0xfff0f8, 0);
       addSign(batches.signs, U.randInt(irng, 0, 17), x + w / 2 + 0.3, h * 0.75, z, Math.PI / 2, Math.min(20, dep * 0.9), 4.5);
@@ -1272,8 +1304,11 @@ GAME.city = (function () {
     var w = U.randRange(rng, 46, 62), dep = U.randRange(rng, 26, 34);
     var h = U.randRange(rng, 9, 13);
     // brick and warehouse: weathered red, grey-brown, an oxide and a steel
-    tryBuilding(batches.blkHarbor, cx, cz - 16, w, dep, h,
-      facadeShade('harbor', [0xa8a096, 0x8d8a80, 0x9a8b7c, 0x7a7268, 0x8e5f4c, 0x6f7c82], cx, cz - 16), 40);
+    var harborZ = cz - 16;
+    if (tryBuilding(batches.blkHarbor, cx, harborZ, w, dep, h,
+      facadeShade('harbor', [0xa8a096, 0x8d8a80, 0x9a8b7c, 0x7a7268, 0x8e5f4c, 0x6f7c82], cx, harborZ), 40)) {
+      addArchitecturalDetail(batches.arch, cx, harborZ, w, dep, h, 'harbor', 0x756f69);
+    }
     // container stacks
     var colors = [0xc85040, 0x4078a8, 0x50a068, 0xb89040, 0x9060a0];
     for (var r = 0; r < 3; r++) {
@@ -1304,7 +1339,9 @@ GAME.city = (function () {
       var ok = true;
       var q = city.hash.query(x, z, Math.max(w, dep) * 0.72);
       for (var qq = 0; qq < q.length; qq++) if (q[qq].tag === 'building') { ok = false; break; }
-      if (ok) tryBuilding(batches.blkGeneric, x, z, w, dep, h, facadeShade('residential', shades, x, z), 28);
+      if (ok && tryBuilding(batches.blkGeneric, x, z, w, dep, h, facadeShade('residential', shades, x, z), 28)) {
+        addArchitecturalDetail(batches.arch, x, z, w, dep, h, 'residential', 0x7e8b86);
+      }
     }
     if (rng() < 0.4) city.palmSpots.push({ x: cx + U.randRange(rng, -30, 30), z: cz + U.randRange(rng, -30, 30), s: U.randRange(rng, 0.8, 1.1) });
   }
@@ -2081,10 +2118,12 @@ GAME.city = (function () {
     trunkGeo.translate(0, 3.2, 0);
     var trunkMesh = new THREE.InstancedMesh(trunkGeo, new THREE.MeshLambertMaterial({ color: 0x6a4c34 }), palms.length);
     var frondB = new GeoBatch();
-    for (var f = 0; f < 7; f++) {
-      var a = f / 7 * Math.PI * 2;
-      var fl = 2.6;
-      frondB.addBox(Math.cos(a) * fl * 0.42, 6.3 + 0.28 - 0.34 * (fl * 0.42 / fl), Math.sin(a) * fl * 0.42, fl, 0.1, 0.55, -a, 0x2e7a4a, 0);
+    for (var f = 0; f < 9; f++) {
+      var a = f / 9 * Math.PI * 2;
+      var fl = f % 2 ? 2.35 : 2.75;
+      var leafCol = f % 3 === 0 ? 0x3d8a51 : f % 3 === 1 ? 0x2e7a4a : 0x286b43;
+      frondB.addBox(Math.cos(a) * fl * 0.42, 6.3 + 0.28 - 0.34 * (fl * 0.42 / fl), Math.sin(a) * fl * 0.42, fl, 0.1, 0.55, -a, leafCol, 0);
+      if (f % 2 === 0) frondB.addBox(Math.cos(a) * 1.25, 6.55, Math.sin(a) * 1.25, 1.75, 0.08, 0.34, -a, 0x347f49, 0);
     }
     var frondGeo = frondB.build();
     // tilt fronds downward by shifting outer edge: cheap visual, skip exact droop

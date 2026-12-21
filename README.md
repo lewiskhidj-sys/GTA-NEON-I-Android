@@ -52,6 +52,10 @@ Want the details? **[Read the full tour →](docs/FEATURES.md)**
 
 See [graphics upgrade notes](GRAPHICS-UPGRADE.md) for implementation details, test results, Android launch steps and limitations.
 
+## Android Early Access release
+
+The [`v0.1.0` Android package](https://github.com/lewiskhidj-sys/GTA-NEON-I-Android/releases/tag/v0.1.0) contains an embedded README, app entry point, Three.js library, and selected gameplay and documentation files that matched the inspected `main` source at commit `96f7a7ab43f39a3ff648b6b21e26af47b5fd1661` byte-for-byte. This verifies those packaged files only; the APK has not been tested on a physical Android device, so installation, compatibility, performance, and gameplay behavior on hardware are not claimed as verified.
+
 ## What's new
 
 - 📖 **A story, in order** — a new game opens on the plane in, low over Isla Verde and along the coast, round onto the runway — you're Danny Byrne, $40 to your name — beside Teo Marín, who has you drive him in from the airport and walks you in to meet the Señora, Celeste Navarro. Seventeen story jobs in three acts, one gold ring at a time, each played once; four new ones (THE NEON TIDE, FRIENDS IN HIGH PLACES, VILLA SALAZAR, THE RAT); the bridges open with the story and only with it; side work that opens as you go; Villa Salazar for your trouble; and every story job there to replay from Lola's menu.
